@@ -90,6 +90,19 @@ export function CatalogFilterProvider({
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [showAllColors, setShowAllColors] = useState(false);
 
+  const initialKey = `${initialFilters.category}|${initialFilters.material}|${initialFilters.color}|${initialFilters.priceMin}|${initialFilters.priceMax}|${initialFilters.sort}`;
+  const [prevInitialKey, setPrevInitialKey] = useState(initialKey);
+
+  if (prevInitialKey !== initialKey) {
+    setPrevInitialKey(initialKey);
+    setSelectedCategory(initialFilters.category);
+    setSelectedMaterial(initialFilters.material);
+    setSelectedColor(initialFilters.color);
+    setPriceMin(initialFilters.priceMin);
+    setPriceMax(initialFilters.priceMax);
+    setSort(initialFilters.sort);
+  }
+
   const latestFiltersRef = useRef<CatalogFiltersState>({
     category: initialFilters.category,
     material: initialFilters.material,
@@ -99,6 +112,29 @@ export function CatalogFilterProvider({
     sort: initialFilters.sort,
   });
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    latestFiltersRef.current = {
+      category: initialFilters.category,
+      material: initialFilters.material,
+      color: initialFilters.color,
+      priceMin: initialFilters.priceMin,
+      priceMax: initialFilters.priceMax,
+      sort: initialFilters.sort,
+    };
+  }, [
+    initialKey,
+    initialFilters.category,
+    initialFilters.material,
+    initialFilters.color,
+    initialFilters.priceMin,
+    initialFilters.priceMax,
+    initialFilters.sort,
+  ]);
 
   useEffect(() => {
     return () => {
