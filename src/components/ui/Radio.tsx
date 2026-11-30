@@ -51,7 +51,7 @@ export default function RadioGroup({ name, options, value, onChange, error }: Ra
                 )}
               </div>
             </div>
-            {opt.price && <Text className="font-semibold">{opt.price}</Text>}
+            {opt.price ? <Text className="font-semibold">{opt.price}</Text> : null}
           </label>
         );
       })}

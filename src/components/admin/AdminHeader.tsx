@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { IconMenu2, IconExternalLink, IconUser } from "@tabler/icons-react";
 import { useAdminUIStore } from "@/store/useAdminUIStore";
 import { getActiveAdminNavItem } from "@/components/admin/admin-nav";
@@ -16,15 +15,16 @@ interface AdminHeaderProps {
 
 export default function AdminHeader({ userName, userEmail, userRole }: AdminHeaderProps) {
   const pathname = usePathname();
-  const { data: session } = useSession();
   const toggleMobileSidebar = useAdminUIStore((state) => state.toggleMobileSidebar);
 
   const activeItem = getActiveAdminNavItem(pathname);
-  const displayName = userName ?? session?.user?.name ?? userEmail ?? session?.user?.email ?? "Admin";
-  const displayRole = userRole ?? session?.user?.roles ?? "Admin";
+  const displayName = userName ?? userEmail ?? "Admin";
+  const displayRole = userRole ?? "Admin";
 
   return (
-    <header className="sticky top-0 z-20 flex h-[56px] shrink-0 items-center justify-between gap-4 border-b border-brand-100 bg-bg-page px-4 lg:px-6">
+    <header
+      style={{ viewTransitionName: "admin-header" }}
+      className="sticky top-0 z-20 flex h-[56px] shrink-0 items-center justify-between gap-4 border-b border-brand-100 bg-bg-page px-4 lg:px-6">
       {/* Left: Mobile menu toggle + Active module heading */}
       <div className="flex min-w-0 items-center gap-3">
         <button

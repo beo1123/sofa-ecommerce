@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { ViewTransition, startTransition, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -124,7 +124,9 @@ export default function ConsultationForm({ initialNote = "" }: ConsultationFormP
         return;
       }
 
-      setSubmittedId(json.data.id as number);
+      startTransition(() => {
+        setSubmittedId(json.data.id as number);
+      });
       form.reset({
         name: "",
         phone: "",
@@ -140,41 +142,43 @@ export default function ConsultationForm({ initialNote = "" }: ConsultationFormP
 
   if (submittedId !== null) {
     return (
-      <div className="rounded-[12px] border border-brand-200 bg-bg-muted p-6 sm:p-8 text-center space-y-4 animate-fadeIn">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-400 text-white">
-          <IconCheck size={24} stroke={2} />
-        </span>
-        <div className="space-y-1.5">
-          <h2 className="text-lg font-bold text-brand-400">Đã tiếp nhận yêu cầu tư vấn (#{submittedId})</h2>
-          <p className="mx-auto max-w-md text-sm text-text-muted">
-            Cảm ơn anh/chị đã liên hệ Xưởng Sofa Phạm Gia. Mr. Giang và đội ngũ kỹ thuật sẽ liên hệ báo giá & gửi mẫu
-            da/vải trong vòng 15–30 phút.
-          </p>
-        </div>
+      <ViewTransition enter="scale-in" exit="fade-out" default="none">
+        <div className="rounded-[12px] border border-brand-200 bg-bg-muted p-6 sm:p-8 text-center space-y-4">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-400 text-white">
+            <IconCheck size={24} stroke={2} />
+          </span>
+          <div className="space-y-1.5">
+            <h2 className="text-lg font-bold text-brand-400">Đã tiếp nhận yêu cầu tư vấn (#{submittedId})</h2>
+            <p className="mx-auto max-w-md text-sm text-text-muted">
+              Cảm ơn anh/chị đã liên hệ Xưởng Sofa Phạm Gia. Mr. Giang và đội ngũ kỹ thuật sẽ liên hệ báo giá & gửi mẫu
+              da/vải trong vòng 15–30 phút.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-          <a
-            href="https://zalo.me/0932111620"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-2 rounded-[8px] bg-brand-400 px-4 text-sm font-semibold text-white hover:bg-brand-300">
-            <IconBrandWhatsapp size={17} stroke={1.75} />
-            <span>Nhắn Zalo ngay</span>
-          </a>
-          <a
-            href="tel:0932111620"
-            className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-brand-300 bg-bg-page px-4 text-sm font-semibold text-brand-400 hover:bg-brand-50">
-            <IconPhone size={17} stroke={1.75} />
-            <span>Gọi 0932 111 620</span>
-          </a>
-        </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <a
+              href="https://zalo.me/0932111620"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center gap-2 rounded-[8px] bg-brand-400 px-4 text-sm font-semibold text-white hover:bg-brand-300">
+              <IconBrandWhatsapp size={17} stroke={1.75} />
+              <span>Nhắn Zalo ngay</span>
+            </a>
+            <a
+              href="tel:0932111620"
+              className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-brand-300 bg-bg-page px-4 text-sm font-semibold text-brand-400 hover:bg-brand-50">
+              <IconPhone size={17} stroke={1.75} />
+              <span>Gọi 0932 111 620</span>
+            </a>
+          </div>
 
-        <div className="pt-2">
-          <Button variant="ghost" size="sm" onClick={() => setSubmittedId(null)}>
-            Gửi thêm yêu cầu khác
-          </Button>
+          <div className="pt-2">
+            <Button variant="ghost" size="sm" onClick={() => startTransition(() => setSubmittedId(null))}>
+              Gửi thêm yêu cầu khác
+            </Button>
+          </div>
         </div>
-      </div>
+      </ViewTransition>
     );
   }
 

@@ -1,7 +1,6 @@
 import { Prisma, PrismaClient, ProductStatus } from "@prisma/client";
 import { fail } from "@/server/utils/api";
 import { deleteFolderIfEmpty, deleteImageByUrl, getCloudinaryFolderFromUrl } from "@/lib/upload";
-import * as XLSX from "xlsx";
 
 // ─── Types ────────────────────────────────────────────────
 export interface CreateProductInput {
@@ -349,6 +348,7 @@ export class AdminProductService {
    *                imageUrl, compareAtPrice, quantity, color, material
    */
   async importFromExcel(buffer: Buffer) {
+    const XLSX = await import("xlsx");
     const workbook = XLSX.read(buffer, { type: "buffer" });
     const sheetName = workbook.SheetNames[0];
     if (!sheetName) {

@@ -7,6 +7,7 @@ import { StorefrontService } from "@/services/storefront.service";
 import { buildBreadcrumbSchema } from "@/seo/schema";
 import { generateProductMetadata } from "@/seo/generators/generateMetadata";
 import StoreProductDetail from "@/components/store/StoreProductDetail";
+import { DirectionalTransition } from "@/components/ui/DirectionalTransition";
 
 export const revalidate = 3600;
 
@@ -14,7 +15,7 @@ const BASE_URL = "https://sofaphamgia.com";
 const storefrontService = new StorefrontService(prisma);
 
 const getCachedDetail = cache(async (slug: string) => {
-  return storefrontService.getProductDetailWithRelated(slug);
+  return storefrontService.getProductDetail(slug);
 });
 
 interface PageProps {
@@ -50,7 +51,8 @@ export default async function ProductDetailPage(props: PageProps) {
     notFound();
   }
 
-  const { product, relatedProducts } = result;
+  const { product, categoryId } = result;
+  const relatedProducts = await storefrontService.getRelatedProducts(product.id, categoryId);
 
   const breadcrumb = buildBreadcrumbSchema([
     { name: "Trang chủ", url: BASE_URL },
@@ -105,7 +107,9 @@ export default async function ProductDetailPage(props: PageProps) {
         {JSON.stringify(productJsonLd)}
       </Script>
 
-      <StoreProductDetail product={product} relatedProducts={relatedProducts} />
+      <DirectionalTransition>
+        <StoreProductDetail product={product} relatedProducts={relatedProducts} />
+      </DirectionalTransition>
     </>
   );
 }

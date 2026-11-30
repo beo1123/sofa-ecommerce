@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, ViewTransition } from "react";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Hero } from "@/components/Home/Hero";
@@ -35,7 +35,11 @@ export default function Home() {
         <section
           id="browse-by-categories"
           className="rounded-2xl sm:rounded-3xl bg-[var(--color-bg-muted)]/60 p-4 sm:p-8 lg:p-10 ring-1 ring-[var(--color-brand-50)]">
-          <BrowseByCategories />
+          <Suspense fallback={<div className="h-56 animate-pulse rounded-2xl bg-[var(--color-bg-page)]/60" />}>
+            <ViewTransition enter="slide-up" default="none">
+              <BrowseByCategories />
+            </ViewTransition>
+          </Suspense>
         </section>
 
         {/* ================= STORE HIGHLIGHTS ================= */}
@@ -45,12 +49,20 @@ export default function Home() {
 
         {/* ================= BESTSELLERS ================= */}
         <section id="bestsellers" className="py-1 sm:py-2">
-          <BestSellers />
+          <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" />}>
+            <ViewTransition enter="slide-up" default="none">
+              <BestSellers />
+            </ViewTransition>
+          </Suspense>
         </section>
 
         {/* ================= FEATURED ================= */}
         <section id="Featured" className="py-1 sm:py-2">
-          <Featured />
+          <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" />}>
+            <ViewTransition enter="slide-up" default="none">
+              <Featured />
+            </ViewTransition>
+          </Suspense>
         </section>
 
         {/* ================= BRAND MESSAGE ================= */}

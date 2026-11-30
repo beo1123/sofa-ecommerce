@@ -1,24 +1,24 @@
-import React from "react";
+import React, { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Script from "next/script";
-import { prisma } from "@/lib/prisma";
-import { StorefrontService } from "@/services/storefront.service";
+import { getSharedCategories } from "@/lib/cache/categories";
+import { getCachedPublishedCatalog } from "@/lib/cache/catalog";
 import { buildBreadcrumbSchema, buildItemListSchema } from "@/seo/schema";
 import { generateCategoryMetadata } from "@/seo/generators/generateMetadata";
 import { parseOptionalNumber, parseStringParam } from "@/server/utils/api";
 import StoreProductListing, { type StoreSortKey } from "@/components/store/StoreProductListing";
+import { DirectionalTransition } from "@/components/ui/DirectionalTransition";
 
 export const dynamic = "force-dynamic";
 
 const BASE_URL = "https://sofaphamgia.com";
-const storefrontService = new StorefrontService(prisma);
 
 interface ProductsPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export async function generateMetadata(props: ProductsPageProps): Promise<Metadata> {
-  const searchParams = await props.searchParams;
+  const [searchParams, sharedCategories] = await Promise.all([props.searchParams, getSharedCategories()]);
   const categorySlug = parseStringParam(searchParams.category);
   const hasFilterParams = Boolean(
     parseStringParam(searchParams.material) ||
@@ -37,10 +37,7 @@ export async function generateMetadata(props: ProductsPageProps): Promise<Metada
     };
   }
 
-  const category = await prisma.category.findUnique({
-    where: { slug: categorySlug },
-    select: { name: true, slug: true },
-  });
+  const category = sharedCategories.find((c) => c.slug === categorySlug) ?? null;
 
   if (!category) {
     return {
@@ -61,7 +58,7 @@ export async function generateMetadata(props: ProductsPageProps): Promise<Metada
 }
 
 export default async function ProductsPage(props: ProductsPageProps) {
-  const [searchParams, catalog] = await Promise.all([props.searchParams, storefrontService.getPublishedCatalog()]);
+  const [searchParams, catalog] = await Promise.all([props.searchParams, getCachedPublishedCatalog()]);
 
   const categoryParam = parseStringParam(searchParams.category) ?? "";
   const materialParam = parseStringParam(searchParams.material) ?? "";
@@ -114,21 +111,25 @@ export default async function ProductsPage(props: ProductsPageProps) {
         </Script>
       )}
 
-      <StoreProductListing
-        products={catalog.products}
-        categories={catalog.categories}
-        allMaterials={catalog.allMaterials}
-        allColors={catalog.allColors}
-        priceBounds={catalog.priceBounds}
-        initialFilters={{
-          category: categoryParam,
-          material: materialParam,
-          color: colorParam,
-          priceMin: initialPriceMin,
-          priceMax: initialPriceMax,
-          sort: initialSort,
-        }}
-      />
+      <DirectionalTransition>
+        <ViewTransition enter="slide-up" default="none">
+          <StoreProductListing
+            products={catalog.products}
+            categories={catalog.categories}
+            allMaterials={catalog.allMaterials}
+            allColors={catalog.allColors}
+            priceBounds={catalog.priceBounds}
+            initialFilters={{
+              category: categoryParam,
+              material: materialParam,
+              color: colorParam,
+              priceMin: initialPriceMin,
+              priceMax: initialPriceMax,
+              sort: initialSort,
+            }}
+          />
+        </ViewTransition>
+      </DirectionalTransition>
     </>
   );
 }

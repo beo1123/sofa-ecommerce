@@ -2,9 +2,9 @@ export interface BlogArticle {
   id: number;
   title: string;
   slug: string;
-  excerpt: string;
-  thumbnail: string;
-  publishedAt: Date;
+  excerpt: string | null;
+  thumbnail: string | null;
+  publishedAt: string | Date | null;
 }
 
 export interface BlogArticleCategory {

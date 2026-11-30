@@ -145,7 +145,7 @@ export default function CustomersClient({ initialCustomers }: CustomersClientPro
                     key={customer.id}
                     onClick={() => setActiveCustomerId(customer.id)}
                     className={clsx(
-                      "transition-colors hover:bg-brand-50/40 cursor-pointer",
+                      "cv-row transition-colors hover:bg-brand-50/40 cursor-pointer",
                       activeCustomerId === customer.id && "bg-brand-50/60"
                     )}>
                     <td className="px-4 py-3.5">

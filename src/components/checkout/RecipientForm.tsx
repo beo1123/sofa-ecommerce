@@ -1,16 +1,16 @@
 "use client";
 import React from "react";
+import { useFormContext } from "react-hook-form";
 import Input from "@/components/ui/Input";
 import Heading from "@/components/ui/Heading";
-import { UseFormRegister, FieldErrors } from "react-hook-form";
-import { CheckoutFormData } from "./CheckoutForm";
+import type { CheckoutFormData } from "./CheckoutForm";
 
-type Props = {
-  register: UseFormRegister<CheckoutFormData>;
-  errors: FieldErrors<CheckoutFormData>;
-};
+export default function RecipientForm() {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<CheckoutFormData>();
 
-export default function RecipientForm({ register, errors }: Props) {
   return (
     <>
       <Heading level={4}>Người nhận</Heading>

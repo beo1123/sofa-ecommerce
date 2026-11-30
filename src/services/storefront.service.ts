@@ -193,9 +193,9 @@ export class StorefrontService {
     };
   }
 
-  async getProductDetailWithRelated(slug: string): Promise<{
+  async getProductDetail(slug: string): Promise<{
     product: StoreProductDetailData;
-    relatedProducts: StoreProductCardItem[];
+    categoryId: number | null;
   } | null> {
     const product = await this.db.product.findUnique({
       where: { slug },
@@ -215,25 +215,6 @@ export class StorefrontService {
       return null;
     }
 
-    const relatedRaw = await this.db.product.findMany({
-      where: {
-        status: "PUBLISHED",
-        id: { not: product.id },
-        ...(product.categoryId ? { categoryId: product.categoryId } : {}),
-      },
-      orderBy: { createdAt: "desc" },
-      take: 4,
-      include: {
-        category: { select: { name: true, slug: true } },
-        images: {
-          orderBy: [{ isPrimary: "desc" }, { id: "asc" }],
-          take: 1,
-          select: { url: true, alt: true },
-        },
-        variants: { select: { price: true, attributes: true } },
-      },
-    });
-
     const prices = product.variants.map((v) => toNumber(v.price)).filter((n) => n > 0);
     const minPrice = prices.length > 0 ? Math.min(...prices) : null;
     const legacyMeta =
@@ -248,6 +229,7 @@ export class StorefrontService {
     });
 
     return {
+      categoryId: product.categoryId,
       product: {
         id: product.id,
         workshopCode: resolveWorkshopCode(product.workshopCode, product.title),
@@ -302,29 +284,61 @@ export class StorefrontService {
           createdAt: r.createdAt.toISOString(),
         })),
       },
-      relatedProducts: relatedRaw.map((rel) => {
-        const relPrices = rel.variants.map((v) => toNumber(v.price)).filter((n) => n > 0);
-        const relOptions = this.resolveProductOptions({
-          materialOptions: rel.materialOptions,
-          colorOptions: rel.colorOptions,
-          variants: rel.variants,
-        });
-        return {
-          id: rel.id,
-          workshopCode: resolveWorkshopCode(rel.workshopCode, rel.title),
-          title: rel.title,
-          slug: rel.slug,
-          categorySlug: rel.category?.slug ?? null,
-          categoryName: rel.category?.name ?? null,
-          primaryImageUrl: rel.images[0]?.url ?? null,
-          primaryImageAlt: rel.images[0]?.alt ?? null,
-          minPrice: relPrices.length > 0 ? Math.min(...relPrices) : null,
-          materialOptions: relOptions.materialOptions,
-          colorOptions: relOptions.colorOptions,
-          allowCustomSize: rel.allowCustomSize,
-          createdAt: rel.createdAt.toISOString(),
-        };
-      }),
     };
+  }
+
+  async getRelatedProducts(productId: number, categoryId: number | null): Promise<StoreProductCardItem[]> {
+    const relatedRaw = await this.db.product.findMany({
+      where: {
+        status: "PUBLISHED",
+        id: { not: productId },
+        ...(categoryId ? { categoryId } : {}),
+      },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+      include: {
+        category: { select: { name: true, slug: true } },
+        images: {
+          orderBy: [{ isPrimary: "desc" }, { id: "asc" }],
+          take: 1,
+          select: { url: true, alt: true },
+        },
+        variants: { select: { price: true, attributes: true } },
+      },
+    });
+
+    return relatedRaw.map((rel) => {
+      const relPrices = rel.variants.map((v) => toNumber(v.price)).filter((n) => n > 0);
+      const relOptions = this.resolveProductOptions({
+        materialOptions: rel.materialOptions,
+        colorOptions: rel.colorOptions,
+        variants: rel.variants,
+      });
+      return {
+        id: rel.id,
+        workshopCode: resolveWorkshopCode(rel.workshopCode, rel.title),
+        title: rel.title,
+        slug: rel.slug,
+        categorySlug: rel.category?.slug ?? null,
+        categoryName: rel.category?.name ?? null,
+        primaryImageUrl: rel.images[0]?.url ?? null,
+        primaryImageAlt: rel.images[0]?.alt ?? null,
+        minPrice: relPrices.length > 0 ? Math.min(...relPrices) : null,
+        materialOptions: relOptions.materialOptions,
+        colorOptions: relOptions.colorOptions,
+        allowCustomSize: rel.allowCustomSize,
+        createdAt: rel.createdAt.toISOString(),
+      };
+    });
+  }
+
+  async getProductDetailWithRelated(slug: string): Promise<{
+    product: StoreProductDetailData;
+    relatedProducts: StoreProductCardItem[];
+  } | null> {
+    const detail = await this.getProductDetail(slug);
+    if (!detail) return null;
+    const relatedProducts = await this.getRelatedProducts(detail.product.id, detail.categoryId);
+    return { product: detail.product, relatedProducts };
   }
 }

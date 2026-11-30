@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { toNumber } from "@/lib/format";
+import { getNewInquiriesCount } from "@/lib/cache/admin";
 import type { CategoryOrderPoint, DailyRevenuePoint } from "@/components/admin/dashboard/DashboardCharts";
 
 function getHoChiMinhDateParts(date: Date) {
@@ -30,6 +31,8 @@ export class AdminDashboardService {
     const startOfMonth = new Date(`${year}-${String(month).padStart(2, "0")}-01T00:00:00+07:00`);
     const startOf30Days = new Date(startOfToday);
     startOf30Days.setDate(startOf30Days.getDate() - 29);
+    const startOf180Days = new Date(startOfToday);
+    startOf180Days.setDate(startOf180Days.getDate() - 179);
 
     const [
       ordersTodayCount,
@@ -68,6 +71,9 @@ export class AdminDashboardService {
         select: { createdAt: true, total: true },
       }),
       this.db.orderItem.findMany({
+        where: {
+          order: { createdAt: { gte: startOf180Days } },
+        },
         select: {
           orderId: true,
           product: {
@@ -83,7 +89,7 @@ export class AdminDashboardService {
           _count: { select: { items: true } },
         },
       }),
-      this.db.inquiry.count({ where: { status: "new" } }),
+      getNewInquiriesCount(),
       this.db.inquiry.findMany({
         where: { status: "new" },
         take: 4,

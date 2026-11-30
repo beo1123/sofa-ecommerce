@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ProductService } from "@/services/products.service";
 import { prisma } from "@/lib/prisma";
-import { ok, fail, normalizeError } from "@/server/utils/api";
+import { PUBLIC_CACHE_HEADERS, ok, fail, normalizeError } from "@/server/utils/api";
 
 export async function GET() {
   try {
@@ -13,7 +13,7 @@ export async function GET() {
         status: 404,
       });
 
-    return NextResponse.json(ok(items, { count: items.length }));
+    return NextResponse.json(ok(items, { count: items.length }), { headers: PUBLIC_CACHE_HEADERS });
   } catch (err) {
     const { status, payload } = normalizeError(err);
     return NextResponse.json(payload, { status });

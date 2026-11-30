@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { normalizeError, ok } from "@/server/utils/api";
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
       image: body?.image,
     });
 
+    revalidateTag("catalog", "max");
     return NextResponse.json(ok(category), { status: 201 });
   } catch (err) {
     const { status, payload } = normalizeError(err);

@@ -141,40 +141,47 @@ export class OrderService {
           },
         });
 
-        // items + reserve inventory
+        // items + reserve inventory (indexed Map lookup + parallel mutations)
+        const inventoryBySku = new Map(inventories.map((inv) => [inv.sku, inv]));
+        const itemOperations: Promise<unknown>[] = [];
+
         for (const item of cart.items) {
-          const inv = inventories.find((x) => x.sku === item.sku);
+          const inv = inventoryBySku.get(item.sku);
           if (!inv) continue;
 
           const unitPrice = Number(inv.variant.price);
 
-          await tx.orderItem.create({
-            data: {
-              orderId: created.id,
-              productId: inv.variant.productId,
-              variantId: inv.variant.id,
-              sku: item.sku,
-              name: item.name || inv.variant.product.title,
-              price: new Decimal(unitPrice),
-              quantity: item.quantity,
-              total: new Decimal(+(unitPrice * item.quantity).toFixed(2)),
-            },
-          });
-
-          await tx.inventory.update({
-            where: { id: inv.id },
-            data: { reserved: { increment: item.quantity } },
-          });
+          itemOperations.push(
+            tx.orderItem.create({
+              data: {
+                orderId: created.id,
+                productId: inv.variant.productId,
+                variantId: inv.variant.id,
+                sku: item.sku,
+                name: item.name || inv.variant.product.title,
+                price: new Decimal(unitPrice),
+                quantity: item.quantity,
+                total: new Decimal(+(unitPrice * item.quantity).toFixed(2)),
+              },
+            }),
+            tx.inventory.update({
+              where: { id: inv.id },
+              data: { reserved: { increment: item.quantity } },
+            })
+          );
         }
 
-        await tx.orderStatusHistory.create({
-          data: {
-            orderId: created.id,
-            toStatus: created.status,
-            note: userId ? "Order created by user" : "Order created by guest checkout",
-            actorId: userId ?? undefined,
-          },
-        });
+        await Promise.all([
+          ...itemOperations,
+          tx.orderStatusHistory.create({
+            data: {
+              orderId: created.id,
+              toStatus: created.status,
+              note: userId ? "Order created by user" : "Order created by guest checkout",
+              actorId: userId ?? undefined,
+            },
+          }),
+        ]);
 
         return created;
       });

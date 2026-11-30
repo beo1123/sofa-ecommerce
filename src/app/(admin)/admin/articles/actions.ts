@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma, type ArticleStatus } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
@@ -40,12 +41,22 @@ export async function saveArticleAction(
     }
 
     const data = parsed.data;
+    const parsedPublishedAt = parseOptionalDate(data.publishedAt);
+    const needExistingPublishedAt = data.status === "PUBLISHED" && !parsedPublishedAt && Boolean(data.id);
 
-    // Ensure unique slug
-    const slugOwner = await prisma.article.findUnique({
-      where: { slug: data.slug },
-      select: { id: true },
-    });
+    const [slugOwner, existingArticle] = await Promise.all([
+      prisma.article.findUnique({
+        where: { slug: data.slug },
+        select: { id: true },
+      }),
+      needExistingPublishedAt
+        ? prisma.article.findUnique({
+            where: { id: data.id },
+            select: { publishedAt: true },
+          })
+        : Promise.resolve(null),
+    ]);
+
     if (slugOwner && slugOwner.id !== data.id) {
       return {
         ok: false,
@@ -53,20 +64,11 @@ export async function saveArticleAction(
       };
     }
 
-    const parsedPublishedAt = parseOptionalDate(data.publishedAt);
     const authorId = session.user?.id && /^\d+$/.test(String(session.user.id)) ? Number(session.user.id) : null;
 
     let finalPublishedAt: Date | null = parsedPublishedAt;
     if (data.status === "PUBLISHED" && !finalPublishedAt) {
-      if (data.id) {
-        const existing = await prisma.article.findUnique({
-          where: { id: data.id },
-          select: { publishedAt: true },
-        });
-        finalPublishedAt = existing?.publishedAt ?? new Date();
-      } else {
-        finalPublishedAt = new Date();
-      }
+      finalPublishedAt = existingArticle?.publishedAt ?? new Date();
     }
 
     const bodyJsonValue = data.bodyJson ? (data.bodyJson as Prisma.InputJsonValue) : Prisma.DbNull;
@@ -113,17 +115,19 @@ export async function saveArticleAction(
           select: { id: true, slug: true, publishedAt: true },
         });
 
-    await recordAuditLog({
-      actorId: session.user.id,
-      action: data.id ? "ARTICLE_UPDATED" : "ARTICLE_CREATED",
-      entity: "Article",
-      entityId: saved.id,
-      changes: {
-        title: data.title,
-        slug: saved.slug,
-        status: data.status,
-        linkedProductId: data.linkedProductId ?? null,
-      },
+    after(async () => {
+      await recordAuditLog({
+        actorId: session.user.id,
+        action: data.id ? "ARTICLE_UPDATED" : "ARTICLE_CREATED",
+        entity: "Article",
+        entityId: saved.id,
+        changes: {
+          title: data.title,
+          slug: saved.slug,
+          status: data.status,
+          linkedProductId: data.linkedProductId ?? null,
+        },
+      });
     });
 
     revalidatePath("/admin/articles");
@@ -159,15 +163,18 @@ export async function createArticleCategoryInlineAction(
     }
 
     const baseSlug = slugifyVi(parsed.data.name) || "danh-muc";
+    const existingSlugs = new Set(
+      (
+        await prisma.articleCategory.findMany({
+          where: { slug: { startsWith: baseSlug } },
+          select: { slug: true },
+        })
+      ).map((item) => item.slug)
+    );
+
     let candidateSlug = baseSlug;
     let suffix = 2;
-
-    while (
-      await prisma.articleCategory.findUnique({
-        where: { slug: candidateSlug },
-        select: { id: true },
-      })
-    ) {
+    while (existingSlugs.has(candidateSlug)) {
       candidateSlug = `${baseSlug}-${suffix}`;
       suffix += 1;
     }
@@ -180,12 +187,14 @@ export async function createArticleCategoryInlineAction(
       select: { id: true, name: true, slug: true },
     });
 
-    await recordAuditLog({
-      actorId: session.user.id,
-      action: "ARTICLE_CATEGORY_CREATED",
-      entity: "ArticleCategory",
-      entityId: created.id,
-      changes: { name: created.name, slug: created.slug },
+    after(async () => {
+      await recordAuditLog({
+        actorId: session.user.id,
+        action: "ARTICLE_CATEGORY_CREATED",
+        entity: "ArticleCategory",
+        entityId: created.id,
+        changes: { name: created.name, slug: created.slug },
+      });
     });
 
     revalidatePath("/admin/articles");
@@ -235,12 +244,14 @@ export async function updateArticleStatusAction(
       select: { id: true, slug: true, status: true, publishedAt: true },
     });
 
-    await recordAuditLog({
-      actorId: session.user.id,
-      action: "ARTICLE_STATUS_UPDATED",
-      entity: "Article",
-      entityId: updated.id,
-      changes: { status: updated.status },
+    after(async () => {
+      await recordAuditLog({
+        actorId: session.user.id,
+        action: "ARTICLE_STATUS_UPDATED",
+        entity: "Article",
+        entityId: updated.id,
+        changes: { status: updated.status },
+      });
     });
 
     revalidatePath("/admin/articles");
@@ -275,12 +286,14 @@ export async function deleteArticleAction(articleId: number): Promise<ArticleAct
 
     await prisma.article.delete({ where: { id: articleId } });
 
-    await recordAuditLog({
-      actorId: session.user.id,
-      action: "ARTICLE_DELETED",
-      entity: "Article",
-      entityId: existing.id,
-      changes: { title: existing.title, slug: existing.slug },
+    after(async () => {
+      await recordAuditLog({
+        actorId: session.user.id,
+        action: "ARTICLE_DELETED",
+        entity: "Article",
+        entityId: existing.id,
+        changes: { title: existing.title, slug: existing.slug },
+      });
     });
 
     revalidatePath("/admin/articles");

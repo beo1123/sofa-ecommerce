@@ -1,14 +1,14 @@
-"use client";
-
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ImageIcon } from "lucide-react";
 import { formatCurrency } from "@/lib/helpers";
-import { formatColorLabel, resolveColorSwatch } from "@/components/products/ProductFilters";
+import { formatColorLabel, resolveColorSwatch } from "@/lib/color-swatch";
 import Text from "@/components/ui/Text";
 import Heading from "@/components/ui/Heading";
 import { SafeImage } from "../ui/SafeImage";
 
 export type ProductCardProps = {
+  enableSharedTransition?: boolean;
   product: {
     id?: string | number;
     slug: string;
@@ -35,7 +35,7 @@ export type ProductCardProps = {
   };
 };
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, enableSharedTransition = false }: ProductCardProps) {
   const routeLink = `/san-pham/${product.slug}`;
 
   const firstVariantWithCompare = product.variants?.find(
@@ -71,15 +71,29 @@ export default function ProductCard({ product }: ProductCardProps) {
       {/* VISUAL-FIRST IMAGE CONTAINER */}
       <Link
         href={routeLink}
+        prefetch={true}
+        transitionTypes={["nav-forward"]}
         className="block relative w-full aspect-[4/3] overflow-hidden bg-[var(--color-bg-muted)] flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-300)]">
         {product.primaryImage?.url ? (
-          <SafeImage
-            src={product.primaryImage.url}
-            alt={product.primaryImage.alt ?? product.title}
-            fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
+          enableSharedTransition ? (
+            <ViewTransition name={`product-image-${product.slug}`} share="morph" default="none">
+              <SafeImage
+                src={product.primaryImage.url}
+                alt={product.primaryImage.alt ?? product.title}
+                fill
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              />
+            </ViewTransition>
+          ) : (
+            <SafeImage
+              src={product.primaryImage.url}
+              alt={product.primaryImage.alt ?? product.title}
+              fill
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            />
+          )
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--color-bg-muted)] text-[var(--color-text-muted)]">
             <div className="p-[var(--spacing-sm)] rounded-full bg-[var(--color-bg-page)]/80 mb-[var(--spacing-xs)]">
@@ -189,11 +203,11 @@ export default function ProductCard({ product }: ProductCardProps) {
             <Text className="text-base sm:text-lg font-bold text-[var(--color-brand-400)]">
               {formatCurrency(product.priceMin)}
             </Text>
-            {compareAtPrice && (
+            {compareAtPrice !== null && compareAtPrice > 0 ? (
               <span className="text-xs line-through text-[var(--color-text-muted)]">
                 {formatCurrency(compareAtPrice)}
               </span>
-            )}
+            ) : null}
           </div>
 
           {typeof product.variantsCount === "number" && product.variantsCount > 1 && (

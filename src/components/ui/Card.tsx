@@ -1,31 +1,37 @@
-"use client";
 import React from "react";
 
-interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  ref?: React.Ref<HTMLDivElement>;
   variant?: "default" | "bordered" | "elevated";
   padding?: "none" | "sm" | "md" | "lg";
   hoverable?: boolean;
 }
 
-const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ children, variant = "default", padding = "md", hoverable = false, className = "", ...props }, ref) => {
-    const baseClasses = "rounded-lg bg-[var(--color-bg-page)] transition-shadow";
-    const variantClasses = {
-      default: "border border-[var(--color-brand-50)]",
-      bordered: "border-2 border-[var(--color-brand-200)]",
-      elevated: "shadow-md",
-    };
-    const paddingClasses = { none: "", sm: "p-3", md: "p-4", lg: "p-6" };
-    const hoverClass = hoverable ? "hover:shadow-lg hover:border-[var(--color-brand-300)] cursor-pointer" : "";
-    const classes = `${baseClasses} ${variantClasses[variant]} ${paddingClasses[padding]} ${hoverClass} ${className}`;
+function CardBase({
+  ref,
+  children,
+  variant = "default",
+  padding = "md",
+  hoverable = false,
+  className = "",
+  ...props
+}: CardProps) {
+  const baseClasses = "rounded-lg bg-[var(--color-bg-page)] transition-shadow";
+  const variantClasses = {
+    default: "border border-[var(--color-brand-50)]",
+    bordered: "border-2 border-[var(--color-brand-200)]",
+    elevated: "shadow-md",
+  };
+  const paddingClasses = { none: "", sm: "p-3", md: "p-4", lg: "p-6" };
+  const hoverClass = hoverable ? "hover:shadow-lg hover:border-[var(--color-brand-300)] cursor-pointer" : "";
+  const classes = `${baseClasses} ${variantClasses[variant]} ${paddingClasses[padding]} ${hoverClass} ${className}`;
 
-    return (
-      <div ref={ref} className={classes} {...props}>
-        {children}
-      </div>
-    );
-  }
-);
+  return (
+    <div ref={ref} className={classes} {...props}>
+      {children}
+    </div>
+  );
+}
 
 export const CardHeader = ({ children, className = "", ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div className={`border-b border-[var(--color-brand-50)] pb-3 mb-3 ${className}`} {...props}>
@@ -51,5 +57,11 @@ export const CardContent = ({ children, className = "", ...props }: React.HTMLAt
   </div>
 );
 
-Card.displayName = "Card";
+export const Card = Object.assign(CardBase, {
+  Header: CardHeader,
+  Title: CardTitle,
+  Content: CardContent,
+  Footer: CardFooter,
+});
+
 export default Card;

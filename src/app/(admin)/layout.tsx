@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
 import { requireAdmin } from "@/lib/admin";
-import { prisma } from "@/lib/prisma";
+import { getNewInquiriesCount } from "@/lib/cache/admin";
 
 export const metadata: Metadata = {
   title: "Quản trị – Sofa Phạm Gia",
@@ -19,9 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     redirect("/dang-nhap?callbackUrl=/admin");
   }
 
-  const pendingInquiriesCount = await prisma.inquiry.count({
-    where: { status: "new" },
-  });
+  const pendingInquiriesCount = await getNewInquiriesCount();
 
   return (
     <div className="min-h-screen bg-bg-page text-text-default">

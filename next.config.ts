@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
 
   serverExternalPackages: ["@prisma/client", "@react-pdf/renderer"],
 
+  experimental: {
+    optimizePackageImports: ["lucide-react", "@tabler/icons-react", "recharts"],
+  },
+
   cacheLife: {
     default: {
       stale: 300,

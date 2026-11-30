@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { normalizeError, ok } from "@/server/utils/api";
@@ -30,6 +31,7 @@ export async function PUT(req: Request, { params }: Params) {
       image: body?.image,
     });
 
+    revalidateTag("catalog", "max");
     return NextResponse.json(ok(category));
   } catch (err) {
     const { status, payload } = normalizeError(err);
@@ -51,6 +53,7 @@ export async function DELETE(_req: Request, { params }: Params) {
     }
 
     const result = await service.deleteCategory(categoryId);
+    revalidateTag("catalog", "max");
     return NextResponse.json(ok(result));
   } catch (err) {
     const { status, payload } = normalizeError(err);

@@ -240,7 +240,7 @@ export default function SettingsAuditClient({ initialLogs, actors, entities, ove
                     <tr
                       key={log.id}
                       onClick={() => setSelectedLog(log)}
-                      className="transition-colors hover:bg-brand-50/40 cursor-pointer">
+                      className="cv-row transition-colors hover:bg-brand-50/40 cursor-pointer">
                       <td className="px-4 py-3 text-xs whitespace-nowrap text-text-muted">
                         {formatDateTimeVi(log.createdAt)}
                       </td>

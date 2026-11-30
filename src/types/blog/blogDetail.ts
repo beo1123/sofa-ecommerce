@@ -6,7 +6,7 @@ export type Category = {
 } | null;
 
 export type Author = {
-  displayName: string;
+  displayName: string | null;
 } | null;
 
 export type blogDetail = {

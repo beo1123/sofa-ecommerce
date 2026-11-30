@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { ImageProps } from "next/image";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 const FALLBACK_URL = "/images/404.jpg";
 
@@ -19,14 +19,11 @@ export function SafeImage({
   loading,
   ...props
 }: SafeImageProps) {
-  const [imgSrc, setImgSrc] = useState(src);
-
-  useEffect(() => {
-    setImgSrc(src);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState<SafeImageProps["src"] | null>(null);
+  const effectiveSrc = failedSrc === src ? fallbackSrc : src;
 
   const handleError = (event: React.SyntheticEvent<HTMLImageElement, Event>) => {
-    if (imgSrc !== fallbackSrc) setImgSrc(fallbackSrc);
+    if (effectiveSrc !== fallbackSrc) setFailedSrc(src);
     onError?.(event);
   };
 
@@ -36,7 +33,7 @@ export function SafeImage({
   return (
     <Image
       {...props}
-      src={imgSrc}
+      src={effectiveSrc}
       alt={alt || "image"}
       onError={handleError}
       fetchPriority={fetchPriority}

@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { ProductService } from "@/services/products.service";
-import { normalizeError, ok, parseOptionalNumber, parsePagination, parseStringParam } from "@/server/utils/api";
+import {
+  PUBLIC_CACHE_HEADERS,
+  normalizeError,
+  ok,
+  parseOptionalNumber,
+  parsePagination,
+  parseStringParam,
+} from "@/server/utils/api";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(req: Request) {
@@ -26,7 +33,7 @@ export async function GET(req: Request) {
       material,
     });
 
-    return NextResponse.json(ok(items, meta));
+    return NextResponse.json(ok(items, meta), { headers: PUBLIC_CACHE_HEADERS });
   } catch (err) {
     const { status, payload } = normalizeError(err);
     return NextResponse.json(payload, { status });

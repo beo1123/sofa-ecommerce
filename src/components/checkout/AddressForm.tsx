@@ -1,19 +1,22 @@
 "use client";
 import React from "react";
+import { useFormContext } from "react-hook-form";
 import Input from "@/components/ui/Input";
 import Heading from "@/components/ui/Heading";
 import Divider from "@/components/ui/Divider";
-import { UseFormRegister, FieldErrors, UseFormWatch } from "react-hook-form";
-import { CheckoutFormData } from "./CheckoutForm";
+import type { CheckoutFormData } from "./CheckoutForm";
 
 type Props = {
-  addresses: any[];
-  register: UseFormRegister<CheckoutFormData>;
-  errors: FieldErrors<CheckoutFormData>;
-  watch: UseFormWatch<CheckoutFormData>;
+  addresses: Array<{ id: string | number; fullName?: string; line1: string; city: string }>;
 };
 
-export default function AddressForm({ addresses, register, errors, watch }: Props) {
+export default function AddressForm({ addresses }: Props) {
+  const {
+    register,
+    watch,
+    formState: { errors },
+  } = useFormContext<CheckoutFormData>();
+
   const useNewAddress = watch("useNewAddress");
 
   return (
@@ -24,7 +27,7 @@ export default function AddressForm({ addresses, register, errors, watch }: Prop
       {addresses.length > 0 && (
         <div className="flex items-center gap-3">
           <select {...register("addressId")} className="border rounded-md px-3 py-2 flex-1" disabled={useNewAddress}>
-            {addresses.map((a: any) => (
+            {addresses.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.fullName} — {a.line1}, {a.city}
               </option>

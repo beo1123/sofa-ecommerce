@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma, type ProductStatus } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
@@ -164,59 +165,63 @@ export async function saveProductAction(
       });
 
       const incomingIds = new Set(data.variants.map((v) => v.id).filter((id): id is number => Boolean(id)));
+      const deletableVariantIds = existingVariants
+        .filter((v) => !incomingIds.has(v.id) && v._count.OrderItem === 0 && v._count.inventory === 0)
+        .map((v) => v.id);
 
-      for (const existing of existingVariants) {
-        if (!incomingIds.has(existing.id)) {
-          if (existing._count.OrderItem === 0 && existing._count.inventory === 0) {
-            await tx.productVariant.delete({ where: { id: existing.id } });
-          }
-        }
+      if (deletableVariantIds.length > 0) {
+        await tx.productVariant.deleteMany({
+          where: { id: { in: deletableVariantIds } },
+        });
       }
 
-      for (const variant of data.variants) {
-        if (variant.id) {
-          await tx.productVariant.update({
-            where: { id: variant.id },
-            data: {
-              name: variant.name,
-              skuPrefix: variant.skuPrefix || null,
-              price: variant.price,
-              compareAtPrice: variant.compareAtPrice ?? null,
-              attributes: variant.attributes ? (variant.attributes as Prisma.InputJsonValue) : undefined,
-              image: variant.image || null,
-            },
-          });
-        } else {
-          await tx.productVariant.create({
-            data: {
-              productId,
-              name: variant.name,
-              skuPrefix: variant.skuPrefix || null,
-              price: variant.price,
-              compareAtPrice: variant.compareAtPrice ?? null,
-              attributes: variant.attributes ? (variant.attributes as Prisma.InputJsonValue) : undefined,
-              image: variant.image || null,
-            },
-          });
-        }
-      }
+      await Promise.all(
+        data.variants.map((variant) =>
+          variant.id
+            ? tx.productVariant.update({
+                where: { id: variant.id },
+                data: {
+                  name: variant.name,
+                  skuPrefix: variant.skuPrefix || null,
+                  price: variant.price,
+                  compareAtPrice: variant.compareAtPrice ?? null,
+                  attributes: variant.attributes ? (variant.attributes as Prisma.InputJsonValue) : undefined,
+                  image: variant.image || null,
+                },
+              })
+            : tx.productVariant.create({
+                data: {
+                  productId,
+                  name: variant.name,
+                  skuPrefix: variant.skuPrefix || null,
+                  price: variant.price,
+                  compareAtPrice: variant.compareAtPrice ?? null,
+                  attributes: variant.attributes ? (variant.attributes as Prisma.InputJsonValue) : undefined,
+                  image: variant.image || null,
+                },
+              })
+        )
+      );
 
       return updated;
     });
 
-    await recordAuditLog({
-      actorId: session.user.id,
-      action: data.id ? "PRODUCT_UPDATED" : "PRODUCT_CREATED",
-      entity: "Product",
-      entityId: saved.id,
-      changes: {
-        title: data.title,
-        slug: saved.slug,
-        workshopCode: data.workshopCode ?? null,
-        status: data.status,
-      },
+    after(async () => {
+      await recordAuditLog({
+        actorId: session.user.id,
+        action: data.id ? "PRODUCT_UPDATED" : "PRODUCT_CREATED",
+        entity: "Product",
+        entityId: saved.id,
+        changes: {
+          title: data.title,
+          slug: saved.slug,
+          workshopCode: data.workshopCode ?? null,
+          status: data.status,
+        },
+      });
     });
 
+    revalidateTag("catalog", "max");
     revalidatePath("/admin/products");
     revalidatePath(`/admin/products/${saved.id}`);
     revalidatePath("/san-pham");
@@ -246,14 +251,17 @@ export async function updateProductStatusAction(
       select: { id: true, slug: true, status: true },
     });
 
-    await recordAuditLog({
-      actorId: session.user.id,
-      action: "PRODUCT_STATUS_UPDATED",
-      entity: "Product",
-      entityId: updated.id,
-      changes: { status: updated.status },
+    after(async () => {
+      await recordAuditLog({
+        actorId: session.user.id,
+        action: "PRODUCT_STATUS_UPDATED",
+        entity: "Product",
+        entityId: updated.id,
+        changes: { status: updated.status },
+      });
     });
 
+    revalidateTag("catalog", "max");
     revalidatePath("/admin/products");
     revalidatePath("/san-pham");
     revalidatePath(`/san-pham/${updated.slug}`);
@@ -291,15 +299,16 @@ export async function deleteProductAction(productId: number): Promise<ProductAct
     }
 
     await prisma.$transaction(async (tx) => {
-      await tx.wishlistItem.deleteMany({ where: { productId } });
-      await tx.review.deleteMany({ where: { productId } });
-      await tx.productImage.deleteMany({ where: { productId } });
-      const variantIds = (
-        await tx.productVariant.findMany({
+      const [, , , variants] = await Promise.all([
+        tx.wishlistItem.deleteMany({ where: { productId } }),
+        tx.review.deleteMany({ where: { productId } }),
+        tx.productImage.deleteMany({ where: { productId } }),
+        tx.productVariant.findMany({
           where: { productId },
           select: { id: true },
-        })
-      ).map((v) => v.id);
+        }),
+      ]);
+      const variantIds = variants.map((v) => v.id);
       if (variantIds.length > 0) {
         await tx.inventory.deleteMany({
           where: { variantId: { in: variantIds } },
@@ -309,14 +318,17 @@ export async function deleteProductAction(productId: number): Promise<ProductAct
       await tx.product.delete({ where: { id: productId } });
     });
 
-    await recordAuditLog({
-      actorId: session.user.id,
-      action: "PRODUCT_DELETED",
-      entity: "Product",
-      entityId: product.id,
-      changes: { title: product.title, slug: product.slug },
+    after(async () => {
+      await recordAuditLog({
+        actorId: session.user.id,
+        action: "PRODUCT_DELETED",
+        entity: "Product",
+        entityId: product.id,
+        changes: { title: product.title, slug: product.slug },
+      });
     });
 
+    revalidateTag("catalog", "max");
     revalidatePath("/admin/products");
     revalidatePath("/san-pham");
 
@@ -344,12 +356,14 @@ export async function moderateReviewAction(
       select: { id: true, approved: true, productId: true, product: { select: { slug: true } } },
     });
 
-    await recordAuditLog({
-      actorId: session.user.id,
-      action: approved ? "REVIEW_APPROVED" : "REVIEW_REJECTED",
-      entity: "Review",
-      entityId: updated.id,
-      changes: { productId: updated.productId, approved: updated.approved },
+    after(async () => {
+      await recordAuditLog({
+        actorId: session.user.id,
+        action: approved ? "REVIEW_APPROVED" : "REVIEW_REJECTED",
+        entity: "Review",
+        entityId: updated.id,
+        changes: { productId: updated.productId, approved: updated.approved },
+      });
     });
 
     revalidatePath(`/admin/products/${updated.productId}`);
@@ -377,12 +391,14 @@ export async function deleteReviewAction(reviewId: number): Promise<ProductActio
 
     await prisma.review.delete({ where: { id: reviewId } });
 
-    await recordAuditLog({
-      actorId: session.user.id,
-      action: "REVIEW_DELETED",
-      entity: "Review",
-      entityId: existing.id,
-      changes: { productId: existing.productId },
+    after(async () => {
+      await recordAuditLog({
+        actorId: session.user.id,
+        action: "REVIEW_DELETED",
+        entity: "Review",
+        entityId: existing.id,
+        changes: { productId: existing.productId },
+      });
     });
 
     revalidatePath(`/admin/products/${existing.productId}`);

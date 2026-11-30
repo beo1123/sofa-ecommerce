@@ -154,5 +154,3 @@ export function buildItemListSchema(name: string, url: string, items: { slug: st
     })),
   };
 }
-
-export * from "./schema/index";

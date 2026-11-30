@@ -1,18 +1,13 @@
 "use client";
 import React from "react";
+import { useFormContext } from "react-hook-form";
 import Heading from "@/components/ui/Heading";
 import RadioGroup from "@/components/ui/Radio";
-import { UseFormRegister, UseFormWatch, UseFormSetValue } from "react-hook-form";
-import { CheckoutFormData } from "./CheckoutForm";
+import type { CheckoutFormData } from "./CheckoutForm";
 import { formatCurrency } from "@/lib/helpers";
 
-type Props = {
-  register: UseFormRegister<CheckoutFormData>;
-  watch: UseFormWatch<CheckoutFormData>;
-  setValue: UseFormSetValue<CheckoutFormData>;
-};
-
-export default function ShippingOptions({ register, watch, setValue }: Props) {
+export default function ShippingOptions() {
+  const { watch, setValue } = useFormContext<CheckoutFormData>();
   const shippingOption = watch("shippingOption");
 
   const options = [

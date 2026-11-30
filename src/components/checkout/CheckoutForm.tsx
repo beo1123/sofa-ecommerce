@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { useAppSelector } from "@/store/hook";
 import { selectCartSubtotal } from "@/store/selector/cartSelectors";
 
@@ -29,12 +29,7 @@ const newAddressSchema = z.object({
 const CheckoutSchema = z.object({
   recipientName: z.string().min(2, "Tên người nhận bắt buộc"),
   phone: z.string().regex(phoneRegex, "Số điện thoại không hợp lệ"),
-  email: z
-    .union([
-      z.string().trim().length(0), // cho phép rỗng
-      z.email({ message: "Email không hợp lệ" }),
-    ])
-    .optional(),
+  email: z.union([z.string().trim().length(0), z.email({ message: "Email không hợp lệ" })]).optional(),
   addressId: z.string().optional().nullable(),
   useNewAddress: z.boolean().optional(),
   newAddress: newAddressSchema.optional(),
@@ -51,17 +46,9 @@ export default function CheckoutForm() {
   const user = useAppSelector((s) => s.user);
 
   const { createOrder, loading, error } = useCreateOrder();
-
   const [successModal, setSuccessModal] = useState<{ orderNumber: number | string } | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    reset,
-    formState: { errors },
-    setValue,
-  } = useForm<CheckoutFormData>({
+  const methods = useForm<CheckoutFormData>({
     resolver: zodResolver(CheckoutSchema),
     mode: "onTouched",
     defaultValues: {
@@ -72,6 +59,7 @@ export default function CheckoutForm() {
     },
   });
 
+  const { handleSubmit, watch, reset, setValue } = methods;
   const shippingOption = watch("shippingOption");
   const shippingCost = shippingOption === "express" ? 50000 : 0;
 
@@ -94,14 +82,13 @@ export default function CheckoutForm() {
       });
     }
   }, [user, reset]);
+
   const onSubmit = async (data: CheckoutFormData) => {
-    // ✅ Nếu giỏ hàng trống thì chuyển hướng
     if (!cartItems || cartItems.length === 0) {
-      window.location.href = "/san-pham"; // hoặc "/products"
+      window.location.href = "/san-pham";
       return;
     }
 
-    // ✅ Nếu có sản phẩm thì tiếp tục tạo order
     const res = await createOrder(data);
     if (res.success && res.orderNumber) {
       setSuccessModal({ orderNumber: res.orderNumber });
@@ -115,30 +102,37 @@ export default function CheckoutForm() {
           <CardTitle>Thông tin giao hàng</CardTitle>
         </CardHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-6">
-          <RecipientForm register={register} errors={errors} />
-          <AddressForm addresses={addresses} register={register} errors={errors} watch={watch} />
-          <ShippingOptions register={register} watch={watch} setValue={setValue} />
-          <OrderSummary subtotal={subtotal} shippingCost={shippingCost} />
+        <FormProvider {...methods}>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-6">
+            <RecipientForm />
+            <AddressForm addresses={addresses} />
+            <ShippingOptions />
+            <OrderSummary subtotal={subtotal} shippingCost={shippingCost} />
 
-          {error && <Alert variant="error" title="Lỗi" description={error} />}
+            {error && <Alert variant="error" title="Lỗi" description={error} />}
 
-          <CardFooter>
-            <Button type="submit" fullWidth loading={loading} variant="primary">
-              Đặt hàng
-            </Button>
-          </CardFooter>
-        </form>
+            <CardFooter>
+              <Button type="submit" fullWidth loading={loading} variant="primary">
+                Đặt hàng
+              </Button>
+            </CardFooter>
+          </form>
+        </FormProvider>
       </Card>
 
-      {/* ✅ Modal hiển thị khi order thành công */}
       {successModal && (
-        <Modal isOpen={true} onClose={() => setSuccessModal(null)} title="🎉 Đặt hàng thành công" size="md">
-          <Text className="mb-2">Cảm ơn bạn đã đặt hàng!</Text>
-          <Text>
-            Mã đơn hàng của bạn là: <strong>#{successModal.orderNumber}</strong>
-          </Text>
-          <div className="mt-6 flex justify-end gap-3">
+        <Modal.Root isOpen={true} onClose={() => setSuccessModal(null)} size="md">
+          <Modal.Header>
+            <Modal.Title>🎉 Đặt hàng thành công</Modal.Title>
+            <Modal.Close />
+          </Modal.Header>
+          <Modal.Body>
+            <Text className="mb-2">Cảm ơn bạn đã đặt hàng!</Text>
+            <Text>
+              Mã đơn hàng của bạn là: <strong>#{successModal.orderNumber}</strong>
+            </Text>
+          </Modal.Body>
+          <Modal.Footer>
             <Button variant="ghost" onClick={() => setSuccessModal(null)}>
               Đóng
             </Button>
@@ -146,12 +140,12 @@ export default function CheckoutForm() {
               variant="primary"
               onClick={() => {
                 setSuccessModal(null);
-                window.location.href = "/orders";
+                window.location.href = "/tai-khoan/don-hang";
               }}>
               Xem đơn hàng
             </Button>
-          </div>
-        </Modal>
+          </Modal.Footer>
+        </Modal.Root>
       )}
     </>
   );

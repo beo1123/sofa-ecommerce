@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { normalizeError, ok } from "@/server/utils/api";
@@ -34,6 +35,7 @@ export async function PUT(req: Request, { params }: Params) {
     const { id } = await params;
     const body = await req.json();
     const product = await service.updateProduct(Number(id), body);
+    revalidateTag("catalog", "max");
     return NextResponse.json(ok(product));
   } catch (err) {
     const { status, payload } = normalizeError(err);
@@ -49,6 +51,7 @@ export async function DELETE(_req: Request, { params }: Params) {
     await requireAdmin();
     const { id } = await params;
     const result = await service.deleteProduct(Number(id));
+    revalidateTag("catalog", "max");
     return NextResponse.json(ok(result));
   } catch (err) {
     const { status, payload } = normalizeError(err);

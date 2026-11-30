@@ -38,6 +38,14 @@ export default function ProductTable({ initialProducts, categories }: ProductTab
     [categories]
   );
 
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = { "": products.length };
+    for (const p of products) {
+      counts[p.status] = (counts[p.status] ?? 0) + 1;
+    }
+    return counts;
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
@@ -99,7 +107,7 @@ export default function ProductTable({ initialProducts, categories }: ProductTab
       <div className="flex flex-wrap items-center gap-1.5">
         {STATUS_TABS.map((tab) => {
           const active = statusFilter === tab.value;
-          const count = tab.value === "" ? products.length : products.filter((p) => p.status === tab.value).length;
+          const count = statusCounts[tab.value] ?? 0;
           return (
             <button
               key={tab.value || "all"}
@@ -181,7 +189,7 @@ export default function ProductTable({ initialProducts, categories }: ProductTab
                   const isBusy = busyId === product.id;
 
                   return (
-                    <tr key={product.id} className="transition-colors hover:bg-brand-50/40">
+                    <tr key={product.id} className="cv-row transition-colors hover:bg-brand-50/40">
                       <td className="px-4 py-3.5 align-top whitespace-nowrap">
                         {product.workshopCode ? (
                           <Badge variant="brand">{product.workshopCode}</Badge>

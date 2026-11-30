@@ -30,6 +30,7 @@ export default async function BestSellers() {
         {products.map((product) => (
           <GridItem key={product.id}>
             <ProductCard
+              enableSharedTransition
               product={{
                 id: product.id,
                 slug: product.slug,

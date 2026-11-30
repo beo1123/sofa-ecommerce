@@ -201,7 +201,7 @@ export default function OrdersTableClient({
                       key={order.id}
                       onClick={() => setActiveOrderId(order.id)}
                       className={clsx(
-                        "transition-colors hover:bg-brand-50/40 cursor-pointer",
+                        "cv-row transition-colors hover:bg-brand-50/40 cursor-pointer",
                         activeOrderId === order.id && "bg-brand-50/60"
                       )}>
                       <td className="px-4 py-3.5 align-top">

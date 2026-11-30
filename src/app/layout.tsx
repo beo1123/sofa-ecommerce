@@ -3,8 +3,6 @@ import "./globals.css";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import ReactQueryProvider from "../providers/ReactQueryProvider";
-import ReduxProvider from "@/providers/ReduxProvider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { baseMetadata } from "@/seo/baseMetadata";
 import { getSharedCategories } from "@/lib/cache/categories";
@@ -26,12 +24,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             __html: JSON.stringify([websiteSchema, organizationSchema, siteNavigationSchema]),
           }}
         />
-        <ReduxProvider>
-          <ReactQueryProvider>
-            {children}
-            <Analytics />
-          </ReactQueryProvider>
-        </ReduxProvider>
+        {children}
+        <Analytics />
         <SpeedInsights />
       </body>
     </html>

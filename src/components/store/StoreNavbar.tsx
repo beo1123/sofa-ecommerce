@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, ViewTransition, startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
@@ -23,9 +23,140 @@ const HOTLINE_DISPLAY = "0932 111 620";
 const HOTLINE_TEL = "tel:0932111620";
 const ZALO_URL = "https://zalo.me/0932111620";
 
-function NavbarInner({ categories }: StoreNavbarProps) {
-  const pathname = usePathname();
+function DesktopNavLinks({
+  categories,
+  pathname,
+  activeCategorySlug,
+}: {
+  categories: NavbarCategoryItem[];
+  pathname: string;
+  activeCategorySlug: string | null;
+}) {
+  const committedTab =
+    pathname === "/san-pham"
+      ? activeCategorySlug
+        ? `cat:${activeCategorySlug}`
+        : "all"
+      : pathname.startsWith("/bai-viet")
+        ? "articles"
+        : pathname.startsWith("/lien-he")
+          ? "contact"
+          : "";
+
+  const [optimisticTab, setOptimisticTab] = useOptimistic(committedTab);
+
+  const navItems = [
+    { id: "all", href: "/san-pham", label: "Tất cả sofa" },
+    ...categories.map((cat) => ({
+      id: `cat:${cat.slug}`,
+      href: `/san-pham?category=${cat.slug}`,
+      label: cat.name,
+    })),
+    { id: "articles", href: "/bai-viet", label: "Kinh nghiệm" },
+    { id: "contact", href: "/lien-he", label: "Tư vấn" },
+  ];
+
+  return (
+    <nav aria-label="Danh mục sản phẩm" className="hidden lg:flex items-center gap-6 overflow-x-auto">
+      {navItems.map((item) => {
+        const isActive = optimisticTab === item.id;
+        return (
+          <Link
+            key={item.id}
+            href={item.href}
+            aria-current={isActive ? "page" : undefined}
+            onNavigate={() => startTransition(() => setOptimisticTab(item.id))}
+            className={clsx(
+              "relative inline-flex h-16 items-center px-1 text-sm font-medium whitespace-nowrap transition-colors duration-150",
+              isActive ? "text-brand-400" : "text-text-default hover:text-brand-300"
+            )}>
+            <span>{item.label}</span>
+            {committedTab === item.id && (
+              <ViewTransition name="store-nav-indicator" share="tab-underline" default="none">
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-brand-300" />
+              </ViewTransition>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function DesktopNavLinksWithParams({ categories, pathname }: { categories: NavbarCategoryItem[]; pathname: string }) {
   const searchParams = useSearchParams();
+  const activeCategorySlug = pathname === "/san-pham" ? searchParams.get("category") : null;
+  return <DesktopNavLinks categories={categories} pathname={pathname} activeCategorySlug={activeCategorySlug} />;
+}
+
+function MobileCategoryLinks({
+  categories,
+  pathname,
+  activeCategorySlug,
+  onNavigate,
+}: {
+  categories: NavbarCategoryItem[];
+  pathname: string;
+  activeCategorySlug: string | null;
+  onNavigate: () => void;
+}) {
+  return (
+    <ul className="space-y-1">
+      <li>
+        <Link
+          href="/san-pham"
+          onClick={onNavigate}
+          className={clsx(
+            "block rounded-[8px] px-3 py-2 text-sm font-medium transition-colors",
+            pathname === "/san-pham" && !activeCategorySlug
+              ? "bg-brand-50 text-brand-400"
+              : "text-text-default hover:bg-brand-50/60 hover:text-brand-300"
+          )}>
+          Tất cả sản phẩm
+        </Link>
+      </li>
+      {categories.map((cat) => (
+        <li key={cat.id}>
+          <Link
+            href={`/san-pham?category=${cat.slug}`}
+            onClick={onNavigate}
+            className={clsx(
+              "block rounded-[8px] px-3 py-2 text-sm font-medium transition-colors",
+              activeCategorySlug === cat.slug
+                ? "bg-brand-50 text-brand-400"
+                : "text-text-default hover:bg-brand-50/60 hover:text-brand-300"
+            )}>
+            {cat.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function MobileCategoryLinksWithParams({
+  categories,
+  pathname,
+  onNavigate,
+}: {
+  categories: NavbarCategoryItem[];
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const activeCategorySlug = pathname === "/san-pham" ? searchParams.get("category") : null;
+  return (
+    <MobileCategoryLinks
+      categories={categories}
+      pathname={pathname}
+      activeCategorySlug={activeCategorySlug}
+      onNavigate={onNavigate}
+    />
+  );
+}
+
+export default function StoreNavbar({ categories }: StoreNavbarProps) {
+  const pathname = usePathname();
   const router = useRouter();
 
   const [scrolled, setScrolled] = useState(false);
@@ -33,8 +164,6 @@ function NavbarInner({ categories }: StoreNavbarProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-
-  const activeCategorySlug = pathname === "/san-pham" ? searchParams.get("category") : null;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -46,7 +175,7 @@ function NavbarInner({ categories }: StoreNavbarProps) {
   useEffect(() => {
     setMobileOpen(false);
     setSearchOpen(false);
-  }, [pathname, activeCategorySlug]);
+  }, [pathname]);
 
   useEffect(() => {
     if (searchOpen) {
@@ -65,15 +194,10 @@ function NavbarInner({ categories }: StoreNavbarProps) {
 
   const desktopCategories = categories.slice(0, 5);
 
-  const navLinkClass = (active: boolean) =>
-    clsx(
-      "inline-flex h-16 items-center border-b-2 px-1 text-sm font-medium whitespace-nowrap transition-colors duration-150",
-      active ? "border-brand-300 text-brand-400" : "border-transparent text-text-default hover:text-brand-300"
-    );
-
   return (
     <>
       <header
+        style={{ viewTransitionName: "store-navbar" }}
         className={clsx(
           "sticky top-0 z-40 w-full border-b transition-colors duration-200",
           scrolled ? "border-brand-100 bg-bg-page/80 backdrop-blur-md" : "border-brand-100/70 bg-bg-page"
@@ -112,34 +236,16 @@ function NavbarInner({ categories }: StoreNavbarProps) {
           </div>
 
           {/* Center: Category nav links */}
-          <nav aria-label="Danh mục sản phẩm" className="hidden lg:flex items-center gap-6 overflow-x-auto">
-            <Link href="/san-pham" className={navLinkClass(pathname === "/san-pham" && !activeCategorySlug)}>
-              Tất cả sofa
-            </Link>
-
-            {desktopCategories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/san-pham?category=${cat.slug}`}
-                className={navLinkClass(activeCategorySlug === cat.slug)}>
-                {cat.name}
-              </Link>
-            ))}
-
-            <Link href="/bai-viet" className={navLinkClass(pathname.startsWith("/bai-viet"))}>
-              Kinh nghiệm
-            </Link>
-
-            <Link href="/lien-he" className={navLinkClass(pathname.startsWith("/lien-he"))}>
-              Tư vấn
-            </Link>
-          </nav>
+          <Suspense
+            fallback={<DesktopNavLinks categories={desktopCategories} pathname={pathname} activeCategorySlug={null} />}>
+            <DesktopNavLinksWithParams categories={desktopCategories} pathname={pathname} />
+          </Suspense>
 
           {/* Right: Search icon + Hotline pill */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setSearchOpen((prev) => !prev)}
+              onClick={() => startTransition(() => setSearchOpen((prev) => !prev))}
               aria-label={searchOpen ? "Đóng tìm kiếm" : "Tìm kiếm sản phẩm"}
               aria-expanded={searchOpen}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-brand-100 bg-bg-page text-brand-400 transition-colors hover:border-brand-200 hover:bg-brand-50/60 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 cursor-pointer">
@@ -161,30 +267,32 @@ function NavbarInner({ categories }: StoreNavbarProps) {
 
         {/* Inline search bar dropdown */}
         {searchOpen && (
-          <div className="border-t border-brand-100 bg-bg-page px-4 py-3 animate-fadeIn">
-            <form onSubmit={handleSearchSubmit} className="mx-auto flex max-w-2xl items-center gap-2">
-              <div className="relative flex-1">
-                <IconSearch
-                  size={16}
-                  stroke={1.75}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-                />
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm mã sofa (PGG-01), sofa góc chữ L, da microfiber..."
-                  className="h-10 w-full rounded-[8px] border border-brand-100 bg-bg-page pl-9 pr-3 text-sm text-text-default placeholder:text-text-muted/70 transition-colors hover:border-brand-200 focus:border-brand-300 focus:outline-none focus:ring-[3px] focus:ring-brand-50"
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex h-10 items-center rounded-[8px] bg-brand-400 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-300 cursor-pointer">
-                Tìm kiếm
-              </button>
-            </form>
-          </div>
+          <ViewTransition enter="fade-in" exit="fade-out" default="none">
+            <div className="border-t border-brand-100 bg-bg-page px-4 py-3">
+              <form onSubmit={handleSearchSubmit} className="mx-auto flex max-w-2xl items-center gap-2">
+                <div className="relative flex-1">
+                  <IconSearch
+                    size={16}
+                    stroke={1.75}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+                  />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Tìm mã sofa (PGG-01), sofa góc chữ L, da microfiber..."
+                    className="h-10 w-full rounded-[8px] border border-brand-100 bg-bg-page pl-9 pr-3 text-sm text-text-default placeholder:text-text-muted/70 transition-colors hover:border-brand-200 focus:border-brand-300 focus:outline-none focus:ring-[3px] focus:ring-brand-50"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex h-10 items-center rounded-[8px] bg-brand-400 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-300 cursor-pointer">
+                  Tìm kiếm
+                </button>
+              </form>
+            </div>
+          </ViewTransition>
         )}
       </header>
 
@@ -248,34 +356,21 @@ function NavbarInner({ categories }: StoreNavbarProps) {
           {/* Category links */}
           <div>
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">Danh mục Sofa</p>
-            <ul className="space-y-1">
-              <li>
-                <Link
-                  href="/san-pham"
-                  className={clsx(
-                    "block rounded-[8px] px-3 py-2 text-sm font-medium transition-colors",
-                    pathname === "/san-pham" && !activeCategorySlug
-                      ? "bg-brand-50 text-brand-400"
-                      : "text-text-default hover:bg-brand-50/60 hover:text-brand-300"
-                  )}>
-                  Tất cả sản phẩm
-                </Link>
-              </li>
-              {categories.map((cat) => (
-                <li key={cat.id}>
-                  <Link
-                    href={`/san-pham?category=${cat.slug}`}
-                    className={clsx(
-                      "block rounded-[8px] px-3 py-2 text-sm font-medium transition-colors",
-                      activeCategorySlug === cat.slug
-                        ? "bg-brand-50 text-brand-400"
-                        : "text-text-default hover:bg-brand-50/60 hover:text-brand-300"
-                    )}>
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Suspense
+              fallback={
+                <MobileCategoryLinks
+                  categories={categories}
+                  pathname={pathname}
+                  activeCategorySlug={null}
+                  onNavigate={() => setMobileOpen(false)}
+                />
+              }>
+              <MobileCategoryLinksWithParams
+                categories={categories}
+                pathname={pathname}
+                onNavigate={() => setMobileOpen(false)}
+              />
+            </Suspense>
           </div>
 
           {/* Static links */}
@@ -305,13 +400,5 @@ function NavbarInner({ categories }: StoreNavbarProps) {
         </div>
       </Drawer>
     </>
-  );
-}
-
-export default function StoreNavbar({ categories }: StoreNavbarProps) {
-  return (
-    <Suspense fallback={<header className="sticky top-0 z-40 h-16 w-full border-b border-brand-100 bg-bg-page" />}>
-      <NavbarInner categories={categories} />
-    </Suspense>
   );
 }

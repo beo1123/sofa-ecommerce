@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { createInquirySchema } from "@/lib/validators/inquiry";
@@ -102,7 +102,9 @@ export async function POST(req: Request) {
       },
     });
 
-    void sendOptionalAdminNotification(created);
+    after(async () => {
+      await sendOptionalAdminNotification(created);
+    });
 
     revalidatePath("/admin/inquiries");
     revalidatePath("/admin");

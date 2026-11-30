@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { IconLoader2 } from "@tabler/icons-react";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  ref?: React.Ref<HTMLButtonElement>;
   variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
   size?: "xs" | "sm" | "md" | "lg";
   pill?: boolean;
@@ -39,53 +40,49 @@ const LOADER_SIZES: Record<NonNullable<ButtonProps["size"]>, number> = {
   lg: 18,
 };
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      children,
-      variant = "primary",
-      size = "md",
-      pill = false,
-      fullWidth = false,
-      loading = false,
-      leftIcon,
-      rightIcon,
-      disabled,
-      className,
-      type = "button",
-      ...props
-    },
-    ref
-  ) => {
-    const isDisabled = Boolean(disabled || loading);
+export function Button({
+  ref,
+  children,
+  variant = "primary",
+  size = "md",
+  pill = false,
+  fullWidth = false,
+  loading = false,
+  leftIcon,
+  rightIcon,
+  disabled,
+  className,
+  type = "button",
+  ...props
+}: ButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
 
-    return (
-      <button
-        ref={ref}
-        type={type}
-        disabled={isDisabled}
-        aria-busy={loading || undefined}
-        aria-disabled={isDisabled || undefined}
-        className={clsx(
-          "inline-flex items-center justify-center font-medium leading-none transition-colors duration-150 shadow-none focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none",
-          pill ? "rounded-[20px]" : "rounded-[8px]",
-          VARIANT_CLASSES[variant],
-          SIZE_CLASSES[size],
-          fullWidth && "w-full",
-          className
-        )}
-        {...props}>
-        {loading && (
-          <IconLoader2 size={LOADER_SIZES[size]} stroke={1.75} className="animate-spin shrink-0" aria-hidden="true" />
-        )}
-        {!loading && leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
-        {children}
-        {!loading && rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
-      </button>
-    );
-  }
-);
-
-Button.displayName = "Button";
+  return (
+    <button
+      ref={ref}
+      type={type}
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
+      aria-disabled={isDisabled || undefined}
+      className={clsx(
+        "inline-flex items-center justify-center font-medium leading-none transition-colors duration-150 shadow-none focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none",
+        pill ? "rounded-[20px]" : "rounded-[8px]",
+        VARIANT_CLASSES[variant],
+        SIZE_CLASSES[size],
+        fullWidth && "w-full",
+        className
+      )}
+      {...props}>
+      {loading && (
+        <span className="inline-flex animate-spin shrink-0" aria-hidden="true">
+          <IconLoader2 size={LOADER_SIZES[size]} stroke={1.75} />
+        </span>
+      )}
+      {!loading && leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
+      {children}
+      {!loading && rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
+    </button>
+  );
+}
 
 export default Button;

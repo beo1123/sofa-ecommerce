@@ -15,7 +15,7 @@ import { formatDateVi, formatNumberVi, formatVnd } from "@/lib/format";
 import { INQUIRY_SOURCE_LABELS, isInquirySource } from "@/lib/workshop-types";
 import StatusBadge from "@/components/ui/StatusBadge";
 import Badge from "@/components/ui/Badge";
-import DashboardCharts from "@/components/admin/dashboard/DashboardCharts";
+import DashboardChartsLazy from "@/components/admin/dashboard/DashboardChartsLazy";
 
 export const dynamic = "force-dynamic";
 
@@ -164,7 +164,7 @@ export default async function AdminDashboardPage() {
         )}
       </section>
 
-      <DashboardCharts revenueSeries={revenueSeries} categorySeries={categorySeries} />
+      <DashboardChartsLazy revenueSeries={revenueSeries} categorySeries={categorySeries} />
 
       {/* Recent 10 orders table */}
       <section className="rounded-[12px] border border-brand-100 bg-bg-page">

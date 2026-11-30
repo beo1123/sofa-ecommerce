@@ -1,14 +1,12 @@
 // FILE: src/app/(storefront)/bai-viet/[slug]/page.tsx
+import { cache, Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-
-import { ArticleService } from "@/services/article.service";
-
+import { DirectionalTransition } from "@/components/ui/DirectionalTransition";
 import ArticleHeader from "@/components/blog/BlogDetail/ArticleHeader";
 import ArticleContent from "@/components/blog/BlogDetail/ArticleContent";
 import RelatedArticles from "@/components/blog/BlogDetail/RelatedArticles";
-
 import type { blogDetail } from "@/types/blog/blogDetail";
 import { prisma } from "@/lib/prisma";
 import { renderArticleBodyHtml } from "@/lib/tiptap-extensions";
@@ -17,35 +15,96 @@ import { generateArticleMetadata } from "@/seo/generators/generateMetadata";
 
 export const revalidate = 3600;
 
-const service = new ArticleService(prisma);
-
 type Params = { slug: string };
 
 interface PageProps {
   params: Promise<Params>;
 }
 
+const getCachedArticlePageData = cache(async (slug: string) => {
+  const article = await prisma.article.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      excerpt: true,
+      content: true,
+      thumbnail: true,
+      coverImageUrl: true,
+      bodyJson: true,
+      seoTitle: true,
+      seoDescription: true,
+      publishedAt: true,
+      status: true,
+      categoryId: true,
+      category: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+        },
+      },
+      author: {
+        select: {
+          id: true,
+          displayName: true,
+        },
+      },
+      linkedProduct: {
+        select: {
+          title: true,
+          slug: true,
+          workshopCode: true,
+        },
+      },
+    },
+  });
+
+  if (!article || article.status !== "PUBLISHED") {
+    return null;
+  }
+
+  return article;
+});
+
+async function RelatedArticlesSection({ articleId, categoryId }: { articleId: number; categoryId: number | null }) {
+  if (!categoryId) return null;
+
+  const related = await prisma.article.findMany({
+    where: {
+      categoryId,
+      status: "PUBLISHED",
+      id: { not: articleId },
+    },
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      excerpt: true,
+      thumbnail: true,
+      publishedAt: true,
+    },
+    orderBy: { publishedAt: "desc" },
+    take: 3,
+  });
+
+  return <RelatedArticles related={related} />;
+}
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
 
   try {
-    const [res, extra] = await Promise.all([
-      service.getArticleBySlug(slug),
-      prisma.article.findUnique({
-        where: { slug },
-        select: { seoTitle: true, seoDescription: true, coverImageUrl: true },
-      }),
-    ]);
-    if (!res?.success || !res.data) return {};
-
-    const a = res.data as blogDetail;
+    const article = await getCachedArticlePageData(slug);
+    if (!article) return {};
 
     return generateArticleMetadata({
-      title: extra?.seoTitle || a.title,
-      slug: a.slug,
-      excerpt: extra?.seoDescription || a.excerpt,
-      thumbnail: extra?.coverImageUrl || a.thumbnail,
-      publishedAt: a.publishedAt,
+      title: article.seoTitle || article.title,
+      slug: article.slug,
+      excerpt: article.seoDescription || article.excerpt,
+      thumbnail: article.coverImageUrl || article.thumbnail,
+      publishedAt: article.publishedAt,
     });
   } catch {
     return {};
@@ -54,65 +113,66 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function ArticlePage(props: PageProps) {
   const { slug } = await props.params;
+  const articleRow = await getCachedArticlePageData(slug).catch(() => null);
 
-  const [res, extra] = await Promise.all([
-    service.getArticleBySlug(slug).catch(() => null),
-    prisma.article
-      .findUnique({
-        where: { slug },
-        select: {
-          bodyJson: true,
-          coverImageUrl: true,
-          linkedProduct: {
-            select: { title: true, slug: true, workshopCode: true },
-          },
-        },
-      })
-      .catch(() => null),
-  ]);
-  if (!res || !res.success || !res.data) return notFound();
+  if (!articleRow) return notFound();
 
-  const article = {
-    ...(res.data as blogDetail),
-    thumbnail: extra?.coverImageUrl || (res.data as blogDetail).thumbnail,
+  const article: blogDetail = {
+    id: articleRow.id,
+    title: articleRow.title,
+    slug: articleRow.slug,
+    excerpt: articleRow.excerpt,
+    content: articleRow.content,
+    thumbnail: articleRow.coverImageUrl || articleRow.thumbnail,
+    publishedAt: articleRow.publishedAt,
+    status: articleRow.status,
+    category: articleRow.category,
+    author: articleRow.author,
   };
-  const renderedHtml = renderArticleBodyHtml(extra?.bodyJson, article.content);
 
-  const relatedRes = await service.getRelatedArticleBySlug(slug).catch(() => null);
-  const related = relatedRes?.success ? relatedRes.data.related : [];
+  const renderedHtml = renderArticleBodyHtml(articleRow.bodyJson, article.content);
 
   return (
-    <div className="py-5 sm:py-10 lg:py-12 text-text-default">
-      <div className="max-w-4xl mx-auto space-y-8 sm:space-y-10">
-        <div className="rounded-[12px] border border-brand-100 bg-bg-page p-4 sm:p-8 lg:p-10 space-y-6 sm:space-y-8">
-          <ArticleHeader article={article} />
-          <div className="tiptap-editor-content">
-            <ArticleContent content={renderedHtml} />
+    <DirectionalTransition>
+      <div className="py-5 sm:py-10 lg:py-12 text-text-default">
+        <div className="max-w-4xl mx-auto space-y-8 sm:space-y-10">
+          <div className="rounded-[12px] border border-brand-100 bg-bg-page p-4 sm:p-8 lg:p-10 space-y-6 sm:space-y-8">
+            <ArticleHeader article={article} />
+            <div className="tiptap-editor-content">
+              <ArticleContent content={renderedHtml} />
+            </div>
+
+            {articleRow.linkedProduct &&
+              (() => {
+                const linkedCode = resolveWorkshopCode(
+                  articleRow.linkedProduct.workshopCode,
+                  articleRow.linkedProduct.title
+                );
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-brand-100 bg-bg-muted p-4">
+                    <div>
+                      <p className="text-xs font-medium text-text-muted">Sản phẩm nhắc đến trong bài viết</p>
+                      <p className="mt-0.5 text-sm font-semibold text-brand-400">
+                        {linkedCode ? `[${linkedCode}] ` : ""}
+                        {articleRow.linkedProduct.title}
+                      </p>
+                    </div>
+                    <Link
+                      href={`/san-pham/${articleRow.linkedProduct.slug}`}
+                      transitionTypes={["nav-forward"]}
+                      className="inline-flex h-9 items-center rounded-[8px] bg-brand-400 px-4 text-xs font-medium text-white transition-colors hover:bg-brand-300">
+                      Xem chi tiết sản phẩm
+                    </Link>
+                  </div>
+                );
+              })()}
           </div>
 
-          {extra?.linkedProduct &&
-            (() => {
-              const linkedCode = resolveWorkshopCode(extra.linkedProduct.workshopCode, extra.linkedProduct.title);
-              return (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-brand-100 bg-bg-muted p-4">
-                  <div>
-                    <p className="text-xs font-medium text-text-muted">Sản phẩm nhắc đến trong bài viết</p>
-                    <p className="mt-0.5 text-sm font-semibold text-brand-400">
-                      {linkedCode ? `[${linkedCode}] ` : ""}
-                      {extra.linkedProduct.title}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/san-pham/${extra.linkedProduct.slug}`}
-                    className="inline-flex h-9 items-center rounded-[8px] bg-brand-400 px-4 text-xs font-medium text-white transition-colors hover:bg-brand-300">
-                    Xem chi tiết sản phẩm
-                  </Link>
-                </div>
-              );
-            })()}
+          <Suspense fallback={<div className="h-44 animate-pulse rounded-[12px] bg-bg-muted" />}>
+            <RelatedArticlesSection articleId={articleRow.id} categoryId={articleRow.categoryId} />
+          </Suspense>
         </div>
-        <RelatedArticles related={related} />
       </div>
-    </div>
+    </DirectionalTransition>
   );
 }

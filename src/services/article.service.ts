@@ -164,7 +164,7 @@ export class ArticleService {
       };
     }
     const related = await this.prisma.article.findMany({
-      where: { slug: slug, categoryId: article.categoryId, status: ArticleStatus.PUBLISHED, id: { not: article.id } },
+      where: { categoryId: article.categoryId, status: ArticleStatus.PUBLISHED, id: { not: article.id } },
       select: { id: true, title: true, slug: true, excerpt: true, thumbnail: true, publishedAt: true },
       orderBy: { publishedAt: "desc" },
       take: 3,

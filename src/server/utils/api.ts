@@ -19,6 +19,10 @@ export type ApiFail = {
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiFail;
 
+export const PUBLIC_CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+} as const;
+
 // ======================
 // ✅ Helpers
 // ======================

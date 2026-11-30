@@ -9,8 +9,7 @@ import ProductCard from "@/components/products/ProductCard";
 import Heading from "@/components/ui/Heading";
 import Spinner from "@/components/ui/Spinner";
 import Button from "@/components/ui/Button";
-import { motion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { ViewTransition, useEffect, useRef } from "react";
 
 export default function SearchPage() {
   const params = useSearchParams();
@@ -87,13 +86,11 @@ export default function SearchPage() {
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {items.map((product: any, idx: number) => (
-          <motion.div
-            key={product.id ?? idx}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.02 }}>
-            <ProductCard product={product} />
-          </motion.div>
+          <ViewTransition key={product.id ?? idx}>
+            <div className="cv-auto">
+              <ProductCard product={product} enableSharedTransition />
+            </div>
+          </ViewTransition>
         ))}
       </div>
 

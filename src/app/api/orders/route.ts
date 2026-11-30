@@ -10,11 +10,10 @@ const orderService = new OrderService(prisma);
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const [body, session] = await Promise.all([req.json(), getServerSession(authOptions)]);
 
     validateRequest(body, { cart: "object", paymentMethod: "string" });
 
-    const session = await getServerSession(authOptions);
     const authenticatedUserId = session?.user?.id ? Number(session.user.id) : null;
     const isGuest = !authenticatedUserId;
 

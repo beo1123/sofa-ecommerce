@@ -33,8 +33,10 @@ export default function Dropdown({
   const labelId = useId();
   const listboxId = useId();
 
-  // Detect click outside & Escape key
+  // Detect click outside & Escape key only while open
   useEffect(() => {
+    if (!open) return;
+
     const handleClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         setOpen(false);
@@ -51,7 +53,7 @@ export default function Dropdown({
       document.removeEventListener("mousedown", handleClick);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [open]);
 
   const selectedOption = options.find((opt) => opt.value === value && opt.value !== "");
 

@@ -11,7 +11,7 @@ export default function RelatedArticles({ related }: { related: any[] }) {
       </Heading>
       <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
         {related.map((r) => (
-          <BlogArticleCard key={r.id} item={r} />
+          <BlogArticleCard key={r.id} item={r} enableSharedTransition={false} />
         ))}
       </div>
     </section>

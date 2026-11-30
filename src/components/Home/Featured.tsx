@@ -30,6 +30,7 @@ export default async function Featured() {
         {products.map((product) => (
           <GridItem key={product.id}>
             <ProductCard
+              enableSharedTransition={false}
               product={{
                 id: product.id,
                 slug: product.slug,

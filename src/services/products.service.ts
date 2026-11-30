@@ -414,12 +414,38 @@ export class ProductService {
   // 💰 Featured products (all-time, auto fallback)
   // =====================================================
   async getFeaturedProducts(limit = 8) {
-    const reviewAgg = await this.prisma.review.groupBy({
-      by: ["productId"],
-      where: { approved: true },
-      _avg: { rating: true },
-      _count: { rating: true },
-    });
+    const [reviewAgg, soldAgg, products] = await Promise.all([
+      this.prisma.review.groupBy({
+        by: ["productId"],
+        where: { approved: true },
+        _avg: { rating: true },
+        _count: { rating: true },
+      }),
+      this.prisma.orderItem.groupBy({
+        by: ["productId"],
+        where: {
+          productId: { not: null },
+          order: { status: { in: ["PAID", "FULFILLED", "COD_COMPLETED"] } },
+        },
+        _sum: { quantity: true },
+      }),
+      this.prisma.product.findMany({
+        where: { status: "PUBLISHED" },
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          shortDescription: true,
+          createdAt: true,
+          variants: { select: { price: true } },
+          images: {
+            where: { isPrimary: true },
+            take: 1,
+            select: { url: true, alt: true },
+          },
+        },
+      }),
+    ]);
 
     const ratingMap = Object.fromEntries(
       reviewAgg.map((r) => [
@@ -431,33 +457,7 @@ export class ProductService {
       ])
     );
 
-    const soldAgg = await this.prisma.orderItem.groupBy({
-      by: ["productId"],
-      where: {
-        productId: { not: null },
-        order: { status: { in: ["PAID", "FULFILLED", "COD_COMPLETED"] } },
-      },
-      _sum: { quantity: true },
-    });
-
     const soldMap = Object.fromEntries(soldAgg.map((s) => [s.productId!, s._sum.quantity ?? 0]));
-
-    const products = await this.prisma.product.findMany({
-      where: { status: "PUBLISHED" },
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        shortDescription: true,
-        createdAt: true,
-        variants: { select: { price: true } },
-        images: {
-          where: { isPrimary: true },
-          take: 1,
-          select: { url: true, alt: true },
-        },
-      },
-    });
 
     const scored = products.map((p) => {
       const r = ratingMap[p.id] ?? { avg: 0, count: 0 };

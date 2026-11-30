@@ -6,14 +6,25 @@ const BASE_URL = "https://sofaphamgia.com";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = BASE_URL;
 
-  // ===== PRODUCTS =====
-  const products = await prisma.product.findMany({
-    where: { status: "PUBLISHED" },
-    select: {
-      slug: true,
-      updatedAt: true,
-    },
-  });
+  const [products, articles, categories] = await Promise.all([
+    prisma.product.findMany({
+      where: { status: "PUBLISHED" },
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
+    }),
+    prisma.article.findMany({
+      where: { status: "PUBLISHED" },
+      select: {
+        slug: true,
+        publishedAt: true,
+      },
+    }),
+    prisma.category.findMany({
+      select: { slug: true, updatedAt: true },
+    }),
+  ]);
 
   const productUrls = products.map((p) => ({
     url: `${baseUrl}/san-pham/${p.slug}`,
@@ -22,26 +33,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.9,
   }));
 
-  // ===== ARTICLES =====
-  const articles = await prisma.article.findMany({
-    where: { status: "PUBLISHED" },
-    select: {
-      slug: true,
-      publishedAt: true,
-    },
-  });
-
   const articleUrls = articles.map((a) => ({
     url: `${baseUrl}/bai-viet/${a.slug}`,
     lastModified: a.publishedAt ?? new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
-
-  // ===== CATEGORIES =====
-  const categories = await prisma.category.findMany({
-    select: { slug: true, updatedAt: true },
-  });
 
   const categoryUrls = categories.map((c) => ({
     url: `${baseUrl}/san-pham?category=${c.slug}`,
