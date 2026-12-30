@@ -57,7 +57,9 @@ function DesktopNavLinks({
   ];
 
   return (
-    <nav aria-label="Danh mục sản phẩm" className="hidden lg:flex items-center gap-6 overflow-x-auto">
+    <nav
+      aria-label="Danh mục sản phẩm"
+      className="hidden lg:flex min-w-0 flex-1 items-center justify-center gap-4 xl:gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {navItems.map((item) => {
         const isActive = optimisticTab === item.id;
         return (
@@ -202,33 +204,33 @@ export default function StoreNavbar({ categories }: StoreNavbarProps) {
           "sticky top-0 z-40 w-full border-b transition-colors duration-200",
           scrolled ? "border-brand-100 bg-bg-page/80 backdrop-blur-md" : "border-brand-100/70 bg-bg-page"
         )}>
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
           {/* Left: Mobile hamburger + Brand logo */}
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Mở menu điều hướng"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-brand-100 bg-bg-page text-brand-400 transition-colors hover:border-brand-200 hover:bg-brand-50/60 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 lg:hidden cursor-pointer">
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-brand-100 bg-bg-page text-brand-400 transition-colors hover:border-brand-200 hover:bg-brand-50/60 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 lg:hidden cursor-pointer">
               <IconMenu2 size={20} stroke={1.75} aria-hidden="true" />
             </button>
 
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2.5 rounded-[8px] py-1 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50">
+              className="flex shrink-0 items-center gap-2 rounded-[8px] py-1 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 sm:gap-2.5">
               <SafeImage
                 src={headerLogoSrc}
                 alt="Logo Sofa Phạm Gia"
                 width={48}
                 height={56}
-                className="h-11 w-auto max-w-[120px] shrink-0 object-contain sm:h-12"
+                className="h-9 w-auto max-w-[96px] shrink-0 object-contain sm:h-11 sm:max-w-[120px]"
                 priority
               />
               <span className="flex flex-col">
-                <span className="text-base font-bold tracking-tight text-brand-400 leading-none sm:text-lg">
+                <span className="whitespace-nowrap text-sm font-bold tracking-tight text-brand-400 leading-none sm:text-lg">
                   Sofa Phạm Gia
                 </span>
-                <span className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-brand-200">
+                <span className="mt-0.5 hidden whitespace-nowrap text-[10px] font-medium uppercase tracking-wider text-brand-200 sm:block">
                   Xưởng Sofa TP.HCM
                 </span>
               </span>
@@ -242,13 +244,13 @@ export default function StoreNavbar({ categories }: StoreNavbarProps) {
           </Suspense>
 
           {/* Right: Search icon + Hotline pill */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={() => startTransition(() => setSearchOpen((prev) => !prev))}
               aria-label={searchOpen ? "Đóng tìm kiếm" : "Tìm kiếm sản phẩm"}
               aria-expanded={searchOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-brand-100 bg-bg-page text-brand-400 transition-colors hover:border-brand-200 hover:bg-brand-50/60 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 cursor-pointer">
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-brand-100 bg-bg-page text-brand-400 transition-colors hover:border-brand-200 hover:bg-brand-50/60 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 cursor-pointer">
               {searchOpen ? (
                 <IconX size={18} stroke={1.75} aria-hidden="true" />
               ) : (
@@ -258,9 +260,10 @@ export default function StoreNavbar({ categories }: StoreNavbarProps) {
 
             <a
               href={HOTLINE_TEL}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-400 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-brand-300 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 sm:px-4 sm:text-sm">
-              <IconPhone size={15} stroke={1.75} aria-hidden="true" />
-              <span>{HOTLINE_DISPLAY}</span>
+              aria-label={`Gọi hotline ${HOTLINE_DISPLAY}`}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-400 px-2.5 text-xs font-semibold tabular-nums text-white transition-colors hover:bg-brand-300 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 sm:px-4 sm:text-sm">
+              <IconPhone size={15} stroke={1.75} className="shrink-0" aria-hidden="true" />
+              <span className="hidden min-[375px]:inline">{HOTLINE_DISPLAY}</span>
             </a>
           </div>
         </div>
