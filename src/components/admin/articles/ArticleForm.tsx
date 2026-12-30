@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { saveArticleAction } from "@/app/(admin)/admin/articles/actions";
 import { slugifyVi } from "@/lib/slug";
+import { normalizeTiptapJson } from "@/lib/tiptap-extensions";
 import type { ArticleStatus } from "@/lib/prisma";
 import type {
   SerializedArticleCategory,
@@ -102,7 +103,7 @@ export default function ArticleForm({
       coverImageUrl: coverImageUrl.trim() || null,
       excerpt: excerpt.trim().slice(0, 160) || null,
       content: cleanedHtml,
-      bodyJson,
+      bodyJson: normalizeTiptapJson(bodyJson),
       linkedProductId,
       status: targetStatus,
       publishedAt: publishedAt ? new Date(publishedAt).toISOString() : null,

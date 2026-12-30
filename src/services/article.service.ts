@@ -14,13 +14,13 @@ export class ArticleService {
       throw {
         status: 404,
         body: {
-          success: true,
+          success: false,
           error: { message: "Category not found", code: "CATEGORY_NOT_FOUND" },
         },
       };
     }
 
-    const articles = await this.prisma.article.findMany({
+    const rawArticles = await this.prisma.article.findMany({
       where: { categoryId: category.id, status: ArticleStatus.PUBLISHED },
       select: {
         id: true,
@@ -28,10 +28,15 @@ export class ArticleService {
         slug: true,
         excerpt: true,
         thumbnail: true,
+        coverImageUrl: true,
         publishedAt: true,
       },
-      orderBy: { publishedAt: "asc" },
+      orderBy: { publishedAt: "desc" },
     });
+    const articles = rawArticles.map(({ coverImageUrl, thumbnail, ...rest }) => ({
+      ...rest,
+      thumbnail: coverImageUrl || thumbnail,
+    }));
     return {
       success: true,
       data: {
@@ -42,7 +47,7 @@ export class ArticleService {
   }
   //get latest article
   async getLatestArticle(limit: number = 5) {
-    const articles = await this.prisma.article.findMany({
+    const rawArticles = await this.prisma.article.findMany({
       where: { status: ArticleStatus.PUBLISHED },
       select: {
         id: true,
@@ -50,11 +55,16 @@ export class ArticleService {
         slug: true,
         excerpt: true,
         thumbnail: true,
+        coverImageUrl: true,
         publishedAt: true,
       },
-      orderBy: { publishedAt: "asc" },
+      orderBy: { publishedAt: "desc" },
       take: limit,
     });
+    const articles = rawArticles.map(({ coverImageUrl, thumbnail, ...rest }) => ({
+      ...rest,
+      thumbnail: coverImageUrl || thumbnail,
+    }));
     return {
       success: true,
       data: {
@@ -64,23 +74,29 @@ export class ArticleService {
   }
   //get All article
   async getAllArticle(page: number, perPage: number, skip: number) {
-    const [items, total] = await Promise.all([
+    const where = { status: ArticleStatus.PUBLISHED };
+    const [rawItems, total] = await Promise.all([
       this.prisma.article.findMany({
-        where: { status: ArticleStatus.PUBLISHED },
+        where,
         select: {
           id: true,
           title: true,
           slug: true,
           excerpt: true,
           thumbnail: true,
+          coverImageUrl: true,
           publishedAt: true,
         },
         skip,
         take: perPage,
         orderBy: { publishedAt: "desc" },
       }),
-      this.prisma.article.count(),
+      this.prisma.article.count({ where }),
     ]);
+    const items = rawItems.map(({ coverImageUrl, thumbnail, ...rest }) => ({
+      ...rest,
+      thumbnail: coverImageUrl || thumbnail,
+    }));
     return {
       success: true,
       data: items,
@@ -163,12 +179,24 @@ export class ArticleService {
         },
       };
     }
-    const related = await this.prisma.article.findMany({
+    const rawRelated = await this.prisma.article.findMany({
       where: { categoryId: article.categoryId, status: ArticleStatus.PUBLISHED, id: { not: article.id } },
-      select: { id: true, title: true, slug: true, excerpt: true, thumbnail: true, publishedAt: true },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        excerpt: true,
+        thumbnail: true,
+        coverImageUrl: true,
+        publishedAt: true,
+      },
       orderBy: { publishedAt: "desc" },
       take: 3,
     });
+    const related = rawRelated.map(({ coverImageUrl, thumbnail, ...rest }) => ({
+      ...rest,
+      thumbnail: coverImageUrl || thumbnail,
+    }));
     return {
       success: true,
       data: {

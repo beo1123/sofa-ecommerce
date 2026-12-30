@@ -22,8 +22,16 @@ import {
   IconCode,
   IconEye,
   IconLoader2,
+  IconSeparatorHorizontal,
+  IconArrowBackUp,
+  IconArrowForwardUp,
 } from "@tabler/icons-react";
-import { createTiptapRenderExtensions } from "@/lib/tiptap-extensions";
+import {
+  countWordsFromHtml,
+  createTiptapRenderExtensions,
+  estimateReadingTimeMinutes,
+  normalizeTiptapJson,
+} from "@/lib/tiptap-extensions";
 
 interface TiptapBodyEditorProps {
   initialBodyJson?: Record<string, unknown> | null;
@@ -62,8 +70,9 @@ export default function TiptapBodyEditor({
     onUpdate: ({ editor: current }) => {
       const html = current.getHTML();
       setSourceHtml(html);
+      const normalizedJson = normalizeTiptapJson(current.getJSON() as Record<string, unknown>);
       onChange({
-        bodyJson: current.getJSON() as Record<string, unknown>,
+        bodyJson: normalizedJson ?? { type: "doc", content: [] },
         html,
       });
     },
@@ -78,8 +87,9 @@ export default function TiptapBodyEditor({
     }
 
     editor.commands.setContent(sourceHtml || "", { emitUpdate: false });
+    const normalizedJson = normalizeTiptapJson(editor.getJSON() as Record<string, unknown>);
     onChange({
-      bodyJson: editor.getJSON() as Record<string, unknown>,
+      bodyJson: normalizedJson ?? { type: "doc", content: [] },
       html: editor.getHTML(),
     });
     setSourceMode(false);
@@ -89,8 +99,9 @@ export default function TiptapBodyEditor({
     setSourceHtml(nextHtml);
     if (!editor) return;
     editor.commands.setContent(nextHtml || "", { emitUpdate: false });
+    const normalizedJson = normalizeTiptapJson(editor.getJSON() as Record<string, unknown>);
     onChange({
-      bodyJson: editor.getJSON() as Record<string, unknown>,
+      bodyJson: normalizedJson ?? { type: "doc", content: [] },
       html: nextHtml,
     });
   };
@@ -280,6 +291,16 @@ export default function TiptapBodyEditor({
           <IconBlockquote size={16} stroke={1.75} />
         </button>
 
+        <button
+          type="button"
+          title="Đường kẻ phân cách"
+          aria-label="Đường kẻ phân cách"
+          disabled={sourceMode}
+          onClick={() => editor.chain().focus().setHorizontalRule().run()}
+          className={clsx(toolbarBtnClass(false), sourceMode && "opacity-50")}>
+          <IconSeparatorHorizontal size={16} stroke={1.75} />
+        </button>
+
         <span className="mx-0.5 h-5 w-px bg-brand-100" aria-hidden="true" />
 
         <button
@@ -329,6 +350,26 @@ export default function TiptapBodyEditor({
 
         <button
           type="button"
+          title="Hoàn tác (Ctrl+Z)"
+          aria-label="Hoàn tác"
+          disabled={sourceMode || !editor.can().undo()}
+          onClick={() => editor.chain().focus().undo().run()}
+          className={clsx(toolbarBtnClass(false), (sourceMode || !editor.can().undo()) && "opacity-50")}>
+          <IconArrowBackUp size={16} stroke={1.75} />
+        </button>
+
+        <button
+          type="button"
+          title="Làm lại (Ctrl+Y)"
+          aria-label="Làm lại"
+          disabled={sourceMode || !editor.can().redo()}
+          onClick={() => editor.chain().focus().redo().run()}
+          className={clsx(toolbarBtnClass(false), (sourceMode || !editor.can().redo()) && "opacity-50")}>
+          <IconArrowForwardUp size={16} stroke={1.75} />
+        </button>
+
+        <button
+          type="button"
           title="Xóa định dạng"
           aria-label="Xóa định dạng"
           disabled={sourceMode}
@@ -364,6 +405,14 @@ export default function TiptapBodyEditor({
       ) : (
         <EditorContent editor={editor} />
       )}
+
+      {/* Editor stats footer */}
+      <div className="flex items-center justify-between border-t border-brand-100 bg-bg-muted/60 px-3.5 py-1.5 text-[11px] text-text-muted">
+        <span>
+          {countWordsFromHtml(sourceHtml)} từ · ~{estimateReadingTimeMinutes(sourceHtml)} phút đọc
+        </span>
+        <span>Hỗ trợ H1–H3, danh sách, ảnh Cloudinary, liên kết &amp; mã HTML</span>
+      </div>
     </div>
   );
 }

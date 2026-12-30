@@ -7,6 +7,7 @@ import { prisma, type ArticleStatus } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { recordAuditLog } from "@/lib/audit";
 import { slugifyVi } from "@/lib/slug";
+import { normalizeTiptapJson } from "@/lib/tiptap-extensions";
 import {
   createArticleCategorySchema,
   saveArticleSchema,
@@ -42,17 +43,16 @@ export async function saveArticleAction(
 
     const data = parsed.data;
     const parsedPublishedAt = parseOptionalDate(data.publishedAt);
-    const needExistingPublishedAt = data.status === "PUBLISHED" && !parsedPublishedAt && Boolean(data.id);
 
     const [slugOwner, existingArticle] = await Promise.all([
       prisma.article.findUnique({
         where: { slug: data.slug },
         select: { id: true },
       }),
-      needExistingPublishedAt
+      data.id
         ? prisma.article.findUnique({
             where: { id: data.id },
-            select: { publishedAt: true },
+            select: { slug: true, publishedAt: true },
           })
         : Promise.resolve(null),
     ]);
@@ -71,7 +71,8 @@ export async function saveArticleAction(
       finalPublishedAt = existingArticle?.publishedAt ?? new Date();
     }
 
-    const bodyJsonValue = data.bodyJson ? (data.bodyJson as Prisma.InputJsonValue) : Prisma.DbNull;
+    const normalizedBodyJson = normalizeTiptapJson(data.bodyJson);
+    const bodyJsonValue = normalizedBodyJson ? (normalizedBodyJson as Prisma.InputJsonValue) : Prisma.DbNull;
 
     const coverUrl = data.coverImageUrl || null;
 
@@ -130,10 +131,14 @@ export async function saveArticleAction(
       });
     });
 
+    revalidatePath("/");
     revalidatePath("/admin/articles");
     revalidatePath(`/admin/articles/${saved.id}`);
     revalidatePath("/bai-viet");
     revalidatePath(`/bai-viet/${saved.slug}`);
+    if (existingArticle?.slug && existingArticle.slug !== saved.slug) {
+      revalidatePath(`/bai-viet/${existingArticle.slug}`);
+    }
 
     return {
       ok: true,
@@ -145,6 +150,9 @@ export async function saveArticleAction(
     };
   } catch (err) {
     console.error("[saveArticleAction]", err);
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      return { ok: false, error: "Đường dẫn (slug) đã tồn tại ở bài viết khác" };
+    }
     return { ok: false, error: "Không thể lưu bài viết. Vui lòng thử lại." };
   }
 }
@@ -254,6 +262,7 @@ export async function updateArticleStatusAction(
       });
     });
 
+    revalidatePath("/");
     revalidatePath("/admin/articles");
     revalidatePath("/bai-viet");
     revalidatePath(`/bai-viet/${updated.slug}`);
@@ -296,8 +305,10 @@ export async function deleteArticleAction(articleId: number): Promise<ArticleAct
       });
     });
 
+    revalidatePath("/");
     revalidatePath("/admin/articles");
     revalidatePath("/bai-viet");
+    revalidatePath(`/bai-viet/${existing.slug}`);
 
     return { ok: true, data: { deleted: true } };
   } catch (err) {

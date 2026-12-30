@@ -9,7 +9,8 @@ import ArticleContent from "@/components/blog/BlogDetail/ArticleContent";
 import RelatedArticles from "@/components/blog/BlogDetail/RelatedArticles";
 import type { blogDetail } from "@/types/blog/blogDetail";
 import { prisma } from "@/lib/prisma";
-import { renderArticleBodyHtml } from "@/lib/tiptap-extensions";
+import { estimateReadingTimeMinutes } from "@/lib/tiptap-extensions";
+import { renderArticleBodyHtml } from "@/lib/tiptap-server";
 import { resolveWorkshopCode } from "@/lib/slug";
 import { generateArticleMetadata } from "@/seo/generators/generateMetadata";
 
@@ -71,7 +72,7 @@ const getCachedArticlePageData = cache(async (slug: string) => {
 async function RelatedArticlesSection({ articleId, categoryId }: { articleId: number; categoryId: number | null }) {
   if (!categoryId) return null;
 
-  const related = await prisma.article.findMany({
+  const rawRelated = await prisma.article.findMany({
     where: {
       categoryId,
       status: "PUBLISHED",
@@ -83,11 +84,17 @@ async function RelatedArticlesSection({ articleId, categoryId }: { articleId: nu
       slug: true,
       excerpt: true,
       thumbnail: true,
+      coverImageUrl: true,
       publishedAt: true,
     },
     orderBy: { publishedAt: "desc" },
     take: 3,
   });
+
+  const related = rawRelated.map(({ coverImageUrl, thumbnail, ...rest }) => ({
+    ...rest,
+    thumbnail: coverImageUrl || thumbnail,
+  }));
 
   return <RelatedArticles related={related} />;
 }
@@ -131,13 +138,14 @@ export default async function ArticlePage(props: PageProps) {
   };
 
   const renderedHtml = renderArticleBodyHtml(articleRow.bodyJson, article.content);
+  const readingTimeMinutes = estimateReadingTimeMinutes(renderedHtml);
 
   return (
     <DirectionalTransition>
       <div className="py-5 sm:py-10 lg:py-12 text-text-default">
         <div className="max-w-4xl mx-auto space-y-8 sm:space-y-10">
           <div className="rounded-[12px] border border-brand-100 bg-bg-page p-4 sm:p-8 lg:p-10 space-y-6 sm:space-y-8">
-            <ArticleHeader article={article} />
+            <ArticleHeader article={article} readingTimeMinutes={readingTimeMinutes} />
             <div className="tiptap-editor-content">
               <ArticleContent content={renderedHtml} />
             </div>

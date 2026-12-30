@@ -8,7 +8,13 @@ import { formatVNDate } from "@/lib/helpers";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { blogDetail } from "@/types/blog/blogDetail";
 
-export default function ArticleHeader({ article }: { article: blogDetail }) {
+export default function ArticleHeader({
+  article,
+  readingTimeMinutes,
+}: {
+  article: blogDetail;
+  readingTimeMinutes?: number;
+}) {
   return (
     <header className="space-y-4">
       {/* Thumbnail */}
@@ -61,6 +67,16 @@ export default function ArticleHeader({ article }: { article: blogDetail }) {
             </Text>
           </>
         )}
+
+        {/* Estimated reading time */}
+        {readingTimeMinutes ? (
+          <>
+            <span>•</span>
+            <Text muted size="sm">
+              {readingTimeMinutes} phút đọc
+            </Text>
+          </>
+        ) : null}
       </div>
     </header>
   );
