@@ -59,28 +59,30 @@ function DesktopNavLinks({
   return (
     <nav
       aria-label="Danh mục sản phẩm"
-      className="hidden lg:flex min-w-0 flex-1 items-center justify-center gap-4 xl:gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {navItems.map((item) => {
-        const isActive = optimisticTab === item.id;
-        return (
-          <Link
-            key={item.id}
-            href={item.href}
-            aria-current={isActive ? "page" : undefined}
-            onNavigate={() => startTransition(() => setOptimisticTab(item.id))}
-            className={clsx(
-              "relative inline-flex h-16 items-center px-1 text-sm font-medium whitespace-nowrap transition-colors duration-150",
-              isActive ? "text-brand-400" : "text-text-default hover:text-brand-300"
-            )}>
-            <span>{item.label}</span>
-            {committedTab === item.id && (
-              <ViewTransition name="store-nav-indicator" share="tab-underline" default="none">
-                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-brand-300" />
-              </ViewTransition>
-            )}
-          </Link>
-        );
-      })}
+      className="hidden xl:flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mx-auto flex w-max items-center gap-4 2xl:gap-6">
+        {navItems.map((item) => {
+          const isActive = optimisticTab === item.id;
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              aria-current={isActive ? "page" : undefined}
+              onNavigate={() => startTransition(() => setOptimisticTab(item.id))}
+              className={clsx(
+                "relative inline-flex h-16 shrink-0 items-center px-1 text-sm font-medium whitespace-nowrap transition-colors duration-150",
+                isActive ? "text-brand-400" : "text-text-default hover:text-brand-300"
+              )}>
+              <span>{item.label}</span>
+              {committedTab === item.id && (
+                <ViewTransition name="store-nav-indicator" share="tab-underline" default="none">
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-brand-300" />
+                </ViewTransition>
+              )}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }
@@ -211,7 +213,7 @@ export default function StoreNavbar({ categories }: StoreNavbarProps) {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Mở menu điều hướng"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-brand-100 bg-bg-page text-brand-400 transition-colors hover:border-brand-200 hover:bg-brand-50/60 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 lg:hidden cursor-pointer">
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-brand-100 bg-bg-page text-brand-400 transition-colors hover:border-brand-200 hover:bg-brand-50/60 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-50 xl:hidden cursor-pointer">
               <IconMenu2 size={20} stroke={1.75} aria-hidden="true" />
             </button>
 
