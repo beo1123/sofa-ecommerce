@@ -54,7 +54,7 @@ function StoreProductListingContent() {
             )}
           </nav>
 
-          <h1 className="mt-2 text-2xl font-bold text-brand-400 sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-[-0.015em] text-text-default sm:text-3xl">
             {meta.activeCategoryObj ? meta.activeCategoryObj.name : "Bộ sưu tập Sofa Phạm Gia"}
           </h1>
           <p className="mt-1 text-sm text-text-muted">
@@ -64,7 +64,7 @@ function StoreProductListingContent() {
 
         <Link
           href="/lien-he"
-          className="inline-flex h-10 items-center rounded-[8px] border border-brand-300 bg-bg-page px-4 text-sm font-medium text-brand-400 transition-colors hover:bg-brand-50">
+          className="inline-flex h-10 shrink-0 items-center rounded-[8px] border border-brand-200 bg-bg-page px-4 text-sm font-medium text-brand-400 transition-colors hover:bg-brand-50">
           Đặt đóng kích thước riêng
         </Link>
       </div>
@@ -99,7 +99,7 @@ function StoreProductListingContent() {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
                 {meta.filteredProducts.map((product) => (
                   <ViewTransition key={product.id}>
                     <div className="cv-auto">

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { getSharedCategories } from "@/lib/cache/categories";
 
 export default async function Footer() {
-  // Request-deduplicated categories shared with RootLayout & StorefrontLayout
   const categories = await getSharedCategories();
   const socialLinks = [
     ["Facebook", process.env.NEXT_PUBLIC_FACEBOOK_URL],
@@ -14,44 +13,38 @@ export default async function Footer() {
   ].filter(([, href]) => Boolean(href));
 
   return (
-    <footer className="bg-[var(--color-bg-muted)] text-[var(--color-text-muted)] mt-12 border-t border-[var(--color-brand-50)]">
+    <footer className="mt-16 border-t border-brand-100 bg-bg-muted text-text-muted">
       <Container>
-        <div className="py-8 sm:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
-          {/* 1. Giới thiệu */}
-          <div className="order-1 lg:order-none">
-            <h4 className="text-[var(--color-text-default)] font-semibold mb-3">Sofa Phạm Gia</h4>
-            <p className="text-sm leading-6">
-              Sofa Phạm Gia chuyên thiết kế và cung cấp sofa cao cấp, bền đẹp, chuẩn thẩm mỹ cho không gian sống hiện
-              đại. Chúng tôi cam kết chất lượng, giá minh bạch và dịch vụ tận tâm từ tư vấn đến hậu mãi.
+        <div className="grid grid-cols-1 gap-8 py-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+          {/* 1. Xưởng Sofa Phạm Gia */}
+          <div className="space-y-3 lg:col-span-4">
+            <h4 className="text-base font-bold text-brand-400">Sofa Phạm Gia</h4>
+            <p className="text-sm leading-relaxed">
+              Xưởng sản xuất và đóng sofa phòng khách theo yêu cầu trực tiếp tại TP.HCM. Tùy chỉnh kích thước, khung gỗ
+              dầu, nệm D40 và chất liệu da/vải theo từng không gian căn hộ, nhà phố.
             </p>
-          </div>
-
-          {/* 2. Kết nối */}
-          <div className="order-2 sm:order-none">
-            <h4 className="text-[var(--color-text-default)] font-semibold mb-3">Kết nối với chúng tôi</h4>
-            <div className="flex flex-col gap-2 text-sm">
-              {socialLinks.map(([label, href]) => (
-                <Link
-                  key={label}
-                  href={href as string}
-                  target="_blank"
-                  rel="noopener"
-                  className="hover:text-[var(--color-brand-300)] transition-colors">
-                  {label}
-                </Link>
-              ))}
+            <div className="space-y-1 pt-1 text-sm text-text-default">
+              <p>
+                <span className="text-text-muted">Địa chỉ xưởng:</span> C12/17, Ấp 3, Bình Chánh, TP. Hồ Chí Minh
+              </p>
+              <p>
+                <span className="text-text-muted">Giờ mở cửa:</span> 08:00 – 20:00 (Thứ 2 – Chủ Nhật)
+              </p>
             </div>
           </div>
 
-          {/* 3. Sản phẩm - **Dynamic categories** */}
-          <div className="order-3">
-            <h4 className="text-[var(--color-text-default)] font-semibold mb-3">Sản phẩm</h4>
+          {/* 2. Danh mục sản phẩm */}
+          <div className="lg:col-span-3">
+            <h4 className="mb-3 text-sm font-semibold text-text-default">Danh mục sofa</h4>
             <ul className="space-y-2 text-sm">
-              {categories.map((cat: any) => (
+              <li>
+                <Link href="/san-pham" className="transition-colors hover:text-brand-400">
+                  Tất cả mẫu sofa
+                </Link>
+              </li>
+              {categories.map((cat) => (
                 <li key={cat.slug}>
-                  <Link
-                    href={`/san-pham?category=${cat.slug}&page=1`}
-                    className="hover:text-[var(--color-brand-300)] transition-colors">
+                  <Link href={`/san-pham?category=${cat.slug}`} className="transition-colors hover:text-brand-400">
                     {cat.name}
                   </Link>
                 </li>
@@ -59,33 +52,67 @@ export default async function Footer() {
             </ul>
           </div>
 
-          {/* 4. Hỗ trợ */}
-          <div className="order-4">
-            <h4 className="text-[var(--color-text-default)] font-semibold mb-3">Hỗ trợ khách hàng</h4>
+          {/* 3. Chính sách & Hỗ trợ */}
+          <div className="lg:col-span-3">
+            <h4 className="mb-3 text-sm font-semibold text-text-default">Chính sách & Hỗ trợ</h4>
             <ul className="space-y-2 text-sm">
               {[
-                ["Chính sách thanh toán", "/chinh-sach-thanh-toan"],
-                ["Chính sách vận chuyển", "/chinh-sach-van-chuyen"],
+                ["Giới thiệu xưởng", "/gioi-thieu"],
+                ["Kinh nghiệm chọn sofa", "/bai-viet"],
                 ["Chính sách bảo hành", "/chinh-sach-bao-hanh"],
+                ["Chính sách vận chuyển", "/chinh-sach-van-chuyen"],
+                ["Chính sách thanh toán", "/chinh-sach-thanh-toan"],
                 ["Chính sách đổi trả", "/chinh-sach-doi-tra"],
-                ["Liên hệ hỗ trợ", "/lien-he"],
               ].map(([label, href]) => (
                 <li key={href}>
-                  <Link href={href} className="hover:text-[var(--color-brand-300)] transition-colors">
+                  <Link href={href} className="transition-colors hover:text-brand-400">
                     {label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
+
+          {/* 4. Tư vấn trực tiếp */}
+          <div className="lg:col-span-2">
+            <h4 className="mb-3 text-sm font-semibold text-text-default">Tư vấn trực tiếp</h4>
+            <div className="flex flex-col gap-2.5 text-sm">
+              <a href="tel:0932111620" className="font-semibold tabular-nums text-brand-400 hover:text-brand-300">
+                0932 111 620
+              </a>
+              <a
+                href="https://zalo.me/0932111620"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-brand-400">
+                Nhắn Zalo Mr. Giang
+              </a>
+              <Link href="/lien-he" className="transition-colors hover:text-brand-400">
+                Gửi kích thước báo giá
+              </Link>
+              {socialLinks.map(([label, href]) => (
+                <Link
+                  key={label}
+                  href={href as string}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-brand-400">
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Bản quyền */}
-        <div className="py-6 text-center text-xs sm:text-sm text-[var(--color-text-muted)] border-t border-[var(--color-brand-50)]">
-          © {new Date().getFullYear()} Nội Thất — Bảo lưu mọi quyền.
-          <br />
-          Thiết kế & phát triển bởi{" "}
-          <span className="text-[var(--color-brand-300)] font-medium">Sofa Ecommerce Team</span>.
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-brand-100 py-6 text-xs text-text-muted sm:flex-row">
+          <p>© {new Date().getFullYear()} Sofa Phạm Gia — Xưởng đóng sofa tại TP.HCM.</p>
+          <p>
+            Hotline:{" "}
+            <a href="tel:0932111620" className="font-medium tabular-nums text-brand-400 hover:underline">
+              0932 111 620
+            </a>
+          </p>
         </div>
       </Container>
     </footer>

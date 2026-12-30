@@ -53,14 +53,17 @@ function StoreProductDetailContent({ relatedProducts }: { relatedProducts: Store
         <span className="font-medium text-brand-400">{product.title}</span>
       </nav>
 
-      {/* Main 2-column grid */}
+      {/* Main 2-column grid (Mobile: Gallery -> Configurator -> Description; Desktop: Gallery + Description | Sticky Configurator) */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-        <div className="space-y-6 lg:col-span-7">
+        <div className="lg:col-span-7">
           <ProductGallery title={product.title} slug={product.slug} images={product.images} />
-          <ProductDescriptionSection shortDescription={product.shortDescription} description={product.description} />
         </div>
 
         <ProductConfiguratorPanel />
+
+        <div className="lg:col-span-7">
+          <ProductDescriptionSection shortDescription={product.shortDescription} description={product.description} />
+        </div>
       </div>
 
       <ProductReviewsSection reviews={product.reviews} avgRating={avgRating} />

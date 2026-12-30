@@ -16,14 +16,14 @@ function CardBase({
   className = "",
   ...props
 }: CardProps) {
-  const baseClasses = "rounded-lg bg-[var(--color-bg-page)] transition-shadow";
+  const baseClasses = "rounded-xl bg-[var(--color-bg-page)] transition-colors duration-150";
   const variantClasses = {
-    default: "border border-[var(--color-brand-50)]",
-    bordered: "border-2 border-[var(--color-brand-200)]",
-    elevated: "shadow-md",
+    default: "border border-[var(--color-brand-100)]",
+    bordered: "border border-[var(--color-brand-200)]",
+    elevated: "border border-[var(--color-brand-100)] bg-[var(--color-bg-muted)]/60",
   };
-  const paddingClasses = { none: "", sm: "p-3", md: "p-4", lg: "p-6" };
-  const hoverClass = hoverable ? "hover:shadow-lg hover:border-[var(--color-brand-300)] cursor-pointer" : "";
+  const paddingClasses = { none: "", sm: "p-3.5", md: "p-5", lg: "p-6" };
+  const hoverClass = hoverable ? "hover:border-[var(--color-brand-300)] cursor-pointer" : "";
   const classes = `${baseClasses} ${variantClasses[variant]} ${paddingClasses[padding]} ${hoverClass} ${className}`;
 
   return (

@@ -23,15 +23,14 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
 
   return (
     <div className="py-6 sm:py-10 space-y-8">
-      {/* Hero Banner */}
-      <section className="rounded-[12px] border border-brand-100 bg-bg-muted px-6 py-8 sm:px-10 sm:py-10 text-center space-y-3">
-        <span className="inline-flex items-center rounded-[20px] bg-brand-50 px-3 py-1 text-xs font-medium text-brand-300">
-          Xưởng sản xuất trực tiếp · TP. Hồ Chí Minh
-        </span>
-        <h1 className="text-2xl font-bold text-brand-400 sm:text-3xl">Tư vấn & Báo giá Sofa Phạm Gia</h1>
-        <p className="mx-auto max-w-2xl text-sm leading-relaxed text-text-muted">
+      {/* Header */}
+      <section className="border-b border-brand-100 pb-6 space-y-2">
+        <h1 className="text-2xl font-bold tracking-[-0.015em] text-text-default sm:text-3xl">
+          Tư vấn & Báo giá Sofa Phạm Gia
+        </h1>
+        <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-text-muted">
           Gửi kích thước phòng khách và chất liệu bạn mong muốn — đội ngũ thợ xưởng và Mr. Giang sẽ tư vấn phương án tối
-          ưu chi phí, gửi mẫu da/vải thực tế và báo giá minh bạch.
+          ưu chi phí, gửi mẫu da/vải thực tế và báo giá trực tiếp tại xưởng TP.HCM.
         </p>
       </section>
 

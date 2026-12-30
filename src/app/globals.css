@@ -40,18 +40,19 @@
 /* 4) THEME: define design tokens using @theme (this instructs Tailwind to generate utilities)
    — colors (user-provided), typography tokens, spacing and breakpoints. */
 @theme {
-  /* Colors (your palette) */
-  --color-brand-50: #e5ddda;
-  --color-brand-100: #c1ae9f;
+  /* Colors (warm wood & craft palette) */
+  --color-brand-50: #ede6e0;
+  --color-brand-100: #d6c8bd;
   --color-brand-200: #a68d77;
   --color-brand-300: #826851;
   --color-brand-400: #57412c;
 
-  /* semantic tokens (optional) */
-  --color-text-default: #111827;
-  --color-text-muted: #6b7280;
+  /* Semantic tokens */
+  --color-text-default: #1c1917;
+  --color-text-muted: #57534e;
   --color-bg-page: #ffffff;
   --color-bg-muted: #f7f5f3;
+  --color-bg-subtle: #efeae5;
 
   /* Font families: map a named font var to the @font-face family above */
   --font-sans: MontserratLocal, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;

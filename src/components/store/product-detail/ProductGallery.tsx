@@ -3,6 +3,7 @@
 import React, { ViewTransition, addTransitionType, startTransition, useState } from "react";
 import clsx from "clsx";
 import { IconArmchair, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { SafeImage } from "@/components/ui/SafeImage";
 import type { StoreProductDetailData } from "./ProductConfiguratorProvider";
 
 interface ProductGalleryProps {
@@ -42,7 +43,14 @@ export function ProductGallery({ title, slug, images }: ProductGalleryProps) {
                 default: "fade-out",
               }}
               default="none">
-              <img src={activeImage.url} alt={activeImage.alt || title} className="h-full w-full object-cover" />
+              <SafeImage
+                src={activeImage.url}
+                alt={activeImage.alt || title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                className="object-cover"
+                priority
+              />
             </ViewTransition>
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-brand-200">
@@ -85,12 +93,18 @@ export function ProductGallery({ title, slug, images }: ProductGalleryProps) {
               onClick={() => navigateImage(idx, idx > activeImageIdx ? "next" : idx < activeImageIdx ? "prev" : "jump")}
               aria-label={`Xem ảnh ${idx + 1}`}
               className={clsx(
-                "aspect-[4/3] overflow-hidden rounded-[8px] border bg-brand-50 transition-all cursor-pointer",
+                "relative aspect-[4/3] overflow-hidden rounded-[8px] border bg-brand-50 transition-all cursor-pointer",
                 idx === activeImageIdx
                   ? "border-brand-400 ring-2 ring-brand-50"
                   : "border-brand-100 hover:border-brand-200 opacity-80 hover:opacity-100"
               )}>
-              <img src={img.url} alt={img.alt || `${title} ${idx + 1}`} className="h-full w-full object-cover" />
+              <SafeImage
+                src={img.url}
+                alt={img.alt || `${title} ${idx + 1}`}
+                fill
+                sizes="120px"
+                className="object-cover"
+              />
             </button>
           ))}
         </div>

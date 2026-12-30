@@ -24,7 +24,7 @@ export function ProductConfiguratorPanel() {
     activeVariant.compareAtPrice > estimatedPrice;
 
   return (
-    <aside className="space-y-5 lg:sticky lg:top-20 lg:col-span-5">
+    <aside className="space-y-5 lg:sticky lg:top-20 lg:col-span-5 lg:row-span-2">
       <div className="rounded-[12px] border border-brand-100 bg-bg-page p-5 sm:p-6 space-y-5">
         {/* Code + Title + Price */}
         <div className="space-y-1.5">
@@ -47,10 +47,10 @@ export function ProductConfiguratorPanel() {
             )}
           </div>
 
-          <h1 className="text-2xl font-bold leading-snug text-brand-400">{product.title}</h1>
+          <h1 className="text-2xl font-bold leading-snug tracking-[-0.01em] text-text-default">{product.title}</h1>
 
           <div className="flex flex-wrap items-baseline gap-2.5 pt-1">
-            <p className="text-xl font-bold text-brand-300">
+            <p className="text-xl font-bold tabular-nums text-brand-400">
               {estimatedPrice !== null
                 ? product.materialOptions.length > 0 && selectedMaterial
                   ? formatVnd(estimatedPrice)
@@ -58,7 +58,9 @@ export function ProductConfiguratorPanel() {
                 : "Liên hệ báo giá"}
             </p>
             {showComparePrice && activeVariant?.compareAtPrice ? (
-              <span className="text-sm text-text-muted line-through">{formatVnd(activeVariant.compareAtPrice)}</span>
+              <span className="text-sm tabular-nums text-text-muted line-through">
+                {formatVnd(activeVariant.compareAtPrice)}
+              </span>
             ) : null}
           </div>
         </div>

@@ -1,7 +1,6 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
 import { SafeImage } from "@/components/ui/SafeImage";
-import Text from "@/components/ui/Text";
 import { formatVNDate } from "@/lib/helpers";
 import { BlogArticle } from "@/types/blog/blog";
 
@@ -16,9 +15,9 @@ export default function BlogArticleCard({
     <SafeImage
       src={item.thumbnail ?? "/images/404.jpg"}
       alt={item.title}
-      width={600}
-      height={375}
-      className="rounded-2xl object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+      fill
+      sizes="(max-width: 768px) 100vw, 33vw"
+      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
     />
   );
 
@@ -27,8 +26,8 @@ export default function BlogArticleCard({
       href={`/bai-viet/${item.slug}`}
       prefetch={true}
       transitionTypes={["nav-forward"]}
-      className="group rounded-3xl bg-[var(--color-bg-page)] ring-1 ring-[var(--color-brand-50)] hover:ring-[var(--color-brand-200)] shadow-[0_8px_30px_-12px_color-mix(in_srgb,var(--color-brand-400)_10%,transparent)] hover:-translate-y-1 transition-all duration-300 p-4 flex flex-col h-full">
-      <div className="overflow-hidden rounded-2xl mb-4 bg-[var(--color-bg-muted)] aspect-[16/10] relative">
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-brand-100 bg-bg-page transition-colors duration-150 hover:border-brand-300">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-50">
         {enableSharedTransition ? (
           <ViewTransition name={`article-cover-${item.slug}`} share="morph" default="none">
             {imageNode}
@@ -38,22 +37,16 @@ export default function BlogArticleCard({
         )}
       </div>
 
-      <div className="flex flex-col flex-1 px-1">
-        <h3 className="text-lg font-bold text-[var(--color-text-default)] mb-2 line-clamp-2 group-hover:text-[var(--color-brand-400)] transition-colors">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-text-default transition-colors group-hover:text-brand-400">
           {item.title}
         </h3>
 
-        {item.excerpt && (
-          <Text muted className="line-clamp-3 text-sm leading-relaxed mb-4">
-            {item.excerpt}
-          </Text>
-        )}
+        {item.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-text-muted">{item.excerpt}</p>}
 
-        <div className="mt-auto pt-3 border-t border-[var(--color-brand-50)] flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+        <div className="mt-auto flex items-center justify-between border-t border-brand-100/80 pt-3 mt-4 text-xs text-text-muted">
           <span>{item.publishedAt ? formatVNDate(item.publishedAt) : "—"}</span>
-          <span className="font-semibold text-[var(--color-brand-400)] group-hover:translate-x-0.5 transition-transform">
-            Đọc tiếp →
-          </span>
+          <span className="font-medium text-brand-400">Đọc tiếp →</span>
         </div>
       </div>
     </Link>

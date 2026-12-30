@@ -1,12 +1,15 @@
 import React, { Suspense, ViewTransition } from "react";
 import type { Metadata } from "next";
 import Script from "next/script";
+import Container from "@/components/ui/Container";
 import { Hero } from "@/components/Home/Hero";
-import BestSellers from "@/components/Home/BestSellers";
 import BrowseByCategories from "@/components/Home/BrowseByCategories";
+import BestSellers from "@/components/Home/BestSellers";
+import WorkshopProcess from "@/components/Home/WorkshopProcess";
 import Featured from "@/components/Home/Featured";
 import { BrandMessage } from "@/components/Home/BrandMessage";
-import StoreHighlights from "@/components/common/StoreHighlights";
+import HomeArticlesSection from "@/components/Home/HomeArticlesSection";
+import HomeContactCta from "@/components/Home/HomeContactCta";
 import { buildHomeBreadcrumbSchema, buildHomePageSchema } from "@/seo/schema";
 import { generateHomeMetadata } from "@/seo/generators/generateMetadata";
 
@@ -23,53 +26,72 @@ export default function Home() {
       <Script id="home-breadcrumb-jsonld" type="application/ld+json">
         {JSON.stringify(buildHomeBreadcrumbSchema())}
       </Script>
-      <div className="min-h-screen flex flex-col gap-6 sm:gap-10 lg:gap-14 py-4 sm:py-8 lg:py-10">
-        {/* ================= HERO ================= */}
-        <section
-          id="hero"
-          className="rounded-2xl sm:rounded-3xl bg-[var(--color-bg-muted)] p-4 sm:p-8 lg:p-12 ring-1 ring-[var(--color-brand-50)] shadow-[0_12px_40px_-16px_color-mix(in_srgb,var(--color-brand-400)_12%,transparent)]">
-          <Hero />
+
+      <div className="flex flex-col">
+        {/* 1. HERO (warm cream band) */}
+        <section id="hero" className="border-b border-brand-100 bg-bg-muted py-8 sm:py-12 lg:py-16">
+          <Container>
+            <Hero />
+          </Container>
         </section>
 
-        {/* ================= BROWSE BY CATEGORIES ================= */}
-        <section
-          id="browse-by-categories"
-          className="rounded-2xl sm:rounded-3xl bg-[var(--color-bg-muted)]/60 p-4 sm:p-8 lg:p-10 ring-1 ring-[var(--color-brand-50)]">
-          <Suspense fallback={<div className="h-56 animate-pulse rounded-2xl bg-[var(--color-bg-page)]/60" />}>
-            <ViewTransition enter="slide-up" default="none">
-              <BrowseByCategories />
-            </ViewTransition>
-          </Suspense>
+        {/* 2. CATEGORIES (white band) */}
+        <section id="browse-by-categories" className="py-10 sm:py-14 lg:py-16">
+          <Container>
+            <Suspense fallback={<div className="h-56 animate-pulse rounded-xl bg-bg-muted" />}>
+              <ViewTransition enter="slide-up" default="none">
+                <BrowseByCategories />
+              </ViewTransition>
+            </Suspense>
+          </Container>
         </section>
 
-        {/* ================= STORE HIGHLIGHTS ================= */}
-        <section id="store-highlights" className="py-1 sm:py-2">
-          <StoreHighlights />
+        {/* 3. BESTSELLERS (warm cream band) */}
+        <section id="bestsellers" className="bg-bg-muted py-10 sm:py-14 lg:py-16">
+          <Container>
+            <Suspense fallback={<div className="h-80 animate-pulse rounded-xl bg-bg-page" />}>
+              <ViewTransition enter="slide-up" default="none">
+                <BestSellers />
+              </ViewTransition>
+            </Suspense>
+          </Container>
         </section>
 
-        {/* ================= BESTSELLERS ================= */}
-        <section id="bestsellers" className="py-1 sm:py-2">
-          <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" />}>
-            <ViewTransition enter="slide-up" default="none">
-              <BestSellers />
-            </ViewTransition>
-          </Suspense>
+        {/* 4. WORKSHOP PROCESS (white band) */}
+        <section id="workshop-process" className="py-10 sm:py-14 lg:py-16">
+          <Container>
+            <WorkshopProcess />
+          </Container>
         </section>
 
-        {/* ================= FEATURED ================= */}
-        <section id="Featured" className="py-1 sm:py-2">
-          <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-[var(--color-bg-muted)]" />}>
-            <ViewTransition enter="slide-up" default="none">
-              <Featured />
-            </ViewTransition>
-          </Suspense>
+        {/* 5. FEATURED SPOTLIGHT (warm cream band) */}
+        <section id="Featured" className="bg-bg-muted py-10 sm:py-14 lg:py-16">
+          <Container>
+            <Suspense fallback={<div className="h-80 animate-pulse rounded-xl bg-bg-page" />}>
+              <ViewTransition enter="slide-up" default="none">
+                <Featured />
+              </ViewTransition>
+            </Suspense>
+          </Container>
         </section>
 
-        {/* ================= BRAND MESSAGE ================= */}
-        <section
-          id="brand-message"
-          className="rounded-2xl sm:rounded-3xl bg-[var(--color-bg-muted)] p-4 sm:p-8 lg:p-12 ring-1 ring-[var(--color-brand-50)] shadow-[0_12px_40px_-16px_color-mix(in_srgb,var(--color-brand-400)_10%,transparent)]">
-          <BrandMessage />
+        {/* 6. MATERIALS & WORKSHOP CRAFTSMANSHIP (white band) */}
+        <section id="brand-message" className="py-10 sm:py-14 lg:py-16">
+          <Container>
+            <BrandMessage />
+          </Container>
+        </section>
+
+        {/* 7. ARTICLES (warm cream band, self-hiding if 0 articles) */}
+        <Suspense fallback={null}>
+          <HomeArticlesSection />
+        </Suspense>
+
+        {/* 8. WORKSHOP CTA (white band) */}
+        <section id="home-contact-cta" className="pt-10 sm:pt-14 lg:pt-16">
+          <Container>
+            <HomeContactCta />
+          </Container>
         </section>
       </div>
     </>

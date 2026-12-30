@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { IconArrowUpRight, IconPhone } from "@tabler/icons-react";
 import Button from "../ui/Button";
 import { SafeImage } from "../ui/SafeImage";
 
@@ -8,53 +8,58 @@ const BANNER_URL =
 
 export function Hero() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
-      {/* Left Editorial Column (7 cols) */}
-      <div className="lg:col-span-7 flex flex-col justify-center gap-4 sm:gap-5">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-bg-page)] px-3 py-1 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-[var(--color-brand-400)] ring-1 ring-[var(--color-brand-50)]">
-          <Sparkles size={13} className="shrink-0" />
-          <span className="truncate">Sofa Phạm Gia • Thiết kế & Chế tác</span>
-        </div>
-
-        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--color-text-default)] leading-[1.18]">
-          Nội thất sang trọng cho không gian sống hiện đại
+    <div className="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-12">
+      {/* Left Editorial Column (6 cols) */}
+      <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col justify-center gap-4 sm:gap-5">
+        <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.02em] text-text-default leading-[1.15]">
+          Đóng sofa theo kích thước phòng khách tại TP.HCM
         </h1>
 
-        <p className="max-w-2xl text-sm sm:text-lg font-medium leading-relaxed text-[var(--color-text-muted)]">
-          Khám phá những thiết kế sofa tinh tế được chế tác từ vật liệu tuyển chọn và tay nghề thủ công tỉ mỉ, tùy chỉnh
-          theo đúng kích thước ngôi nhà bạn.
+        <p className="max-w-xl text-sm sm:text-base leading-relaxed text-text-muted">
+          Xưởng Sofa Phạm Gia sản xuất trực tiếp theo số đo căn hộ và nhà phố — tùy chỉnh khung gỗ dầu, nệm D40 và chất
+          liệu da hoặc vải ngay tại xưởng Bình Chánh.
         </p>
 
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-1">
           <Link href="/san-pham" className="w-full sm:w-auto">
-            <Button
-              size="lg"
-              fullWidth
-              rightIcon={<ArrowUpRight size={18} />}
-              className="rounded-full bg-[var(--color-brand-400)] px-7 py-3 sm:py-3.5 text-sm sm:text-base font-semibold text-[var(--color-bg-page)] hover:bg-[var(--color-brand-300)] shadow-sm">
-              Khám phá Bộ sưu tập
+            <Button size="lg" fullWidth rightIcon={<IconArrowUpRight size={18} stroke={1.75} />}>
+              Xem mẫu sofa
             </Button>
           </Link>
-          <Link href="/lien-he" className="w-full sm:w-auto">
+
+          <a href="tel:0932111620" className="w-full sm:w-auto">
             <Button
               variant="outline"
               size="lg"
               fullWidth
-              className="rounded-full border-[var(--color-brand-200)] bg-[var(--color-bg-page)] px-6 py-3 sm:py-3.5 text-sm sm:text-base font-semibold text-[var(--color-brand-400)] hover:bg-[var(--color-brand-50)]">
-              Đặt thiết kế riêng
+              leftIcon={<IconPhone size={18} stroke={1.75} />}
+              className="tabular-nums">
+              Gọi 0932 111 620
             </Button>
-          </Link>
+          </a>
         </div>
+
+        <p className="text-xs sm:text-sm text-text-muted">
+          Hoặc{" "}
+          <a
+            href="https://zalo.me/0932111620"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-brand-400 underline underline-offset-4 hover:text-brand-300">
+            nhắn Zalo gửi kích thước phòng khách
+          </a>{" "}
+          để xưởng báo giá trực tiếp.
+        </p>
       </div>
 
-      {/* Right Visual Bento Card (5 cols) */}
-      <div className="lg:col-span-5 relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[var(--color-brand-50)] ring-1 ring-[var(--color-brand-100)] shadow-[0_16px_40px_-16px_color-mix(in_srgb,var(--color-brand-400)_22%,transparent)]">
+      {/* Right Visual Column (6 cols) */}
+      <div className="order-1 lg:order-2 lg:col-span-6 relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] w-full overflow-hidden rounded-xl border border-brand-100 bg-brand-50">
         <SafeImage
           src={BANNER_URL}
-          alt="Không gian phòng khách sang trọng với Sofa Phạm Gia"
+          alt="Mẫu sofa phòng khách đóng tại xưởng Sofa Phạm Gia TP.HCM"
           fill
-          sizes="(max-width: 1024px) 100vw, 45vw"
-          className="object-cover object-center transition-transform duration-700 hover:scale-105"
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-cover object-center"
           priority
         />
       </div>

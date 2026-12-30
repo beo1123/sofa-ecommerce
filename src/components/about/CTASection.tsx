@@ -1,28 +1,37 @@
+import { IconPhone } from "@tabler/icons-react";
 import Heading from "@/components/ui/Heading";
-import Text from "@/components/ui/Text";
+import Button from "@/components/ui/Button";
 
 export default function CTASection() {
   const phone = process.env.NEXT_PUBLIC_PHONE_URL || "0932 111 620";
+  const phoneHref = `tel:${phone.replace(/\s+/g, "")}`;
 
   return (
-    <section className="py-8 sm:py-14 px-4 sm:px-8 text-center rounded-2xl sm:rounded-3xl bg-[var(--color-bg-muted)] ring-1 ring-[var(--color-brand-50)]">
-      <div className="max-w-2xl mx-auto">
-        <Heading level={2} className="text-xl sm:text-2xl lg:text-3xl text-[var(--color-text-default)]">
-          Sẵn sàng nâng cấp phòng khách của bạn?
+    <section className="rounded-xl border border-brand-100 bg-bg-muted p-6 sm:p-10 text-center">
+      <div className="mx-auto max-w-2xl space-y-4">
+        <Heading level={2} className="text-text-default">
+          Cần tư vấn kích thước & chất liệu sofa?
         </Heading>
 
-        <Text muted className="mt-2.5 sm:mt-3 mb-6 sm:mb-8 max-w-2xl mx-auto font-medium text-sm sm:text-base">
-          Gọi ngay để được tư vấn trực tiếp về mẫu mã, chất liệu và cách bố trí phù hợp không gian của bạn.
-        </Text>
+        <p className="text-sm sm:text-base leading-relaxed text-text-muted">
+          Gọi trực tiếp hoặc nhắn Zalo để nhận tư vấn mẫu phù hợp, báo giá tại xưởng và hẹn lịch ghé xem khung mộc.
+        </p>
 
-        <a
-          href={`tel:${phone}`}
-          className="inline-flex w-full sm:w-auto items-center justify-center rounded-full bg-[var(--color-brand-400)] px-6 py-3.5 sm:px-8 sm:py-4 text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-wide text-[var(--color-bg-page)] hover:bg-[var(--color-brand-300)] hover:scale-105 active:scale-95 transition-all duration-300 shadow-sm">
-          {phone}
-        </a>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+          <a href={phoneHref} className="w-full sm:w-auto">
+            <Button size="lg" fullWidth leftIcon={<IconPhone size={18} stroke={1.75} />} className="tabular-nums">
+              Gọi {phone}
+            </Button>
+          </a>
+          <a href="https://zalo.me/0932111620" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
+            <Button variant="outline" size="lg" fullWidth>
+              Nhắn Zalo Mr. Giang
+            </Button>
+          </a>
+        </div>
 
-        <p className="mt-4 sm:mt-5 text-xs sm:text-sm font-medium text-[var(--color-text-muted)]">
-          Hỗ trợ nhanh mỗi ngày mọi khung giờ
+        <p className="text-xs sm:text-sm text-text-muted">
+          Xưởng mở cửa 08:00 – 20:00 (Thứ 2 – Chủ Nhật) tại C12/17, Ấp 3, Bình Chánh, TP.HCM
         </p>
       </div>
     </section>

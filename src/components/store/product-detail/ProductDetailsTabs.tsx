@@ -120,7 +120,7 @@ export function RelatedProductsSection({
         </Link>
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {relatedProducts.map((rel) => (
           <StoreProductCard key={rel.id} product={rel} enableSharedTransition={false} />
         ))}

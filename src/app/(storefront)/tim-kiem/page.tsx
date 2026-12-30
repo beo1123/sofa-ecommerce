@@ -1,15 +1,33 @@
-// app/search/page.tsx
 "use client";
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { IconSearch } from "@tabler/icons-react";
+import { ViewTransition, useEffect, useRef } from "react";
 import { useSearchInfinite } from "@/hooks/products/useSearchInfinite";
-import ProductCard from "@/components/products/ProductCard";
+import StoreProductCard from "@/components/store/StoreProductCard";
+import type { StoreProductCardItem } from "@/components/store/types";
 import Heading from "@/components/ui/Heading";
 import Spinner from "@/components/ui/Spinner";
 import Button from "@/components/ui/Button";
-import { ViewTransition, useEffect, useRef } from "react";
+
+function mapSearchItemToCard(product: any): StoreProductCardItem {
+  return {
+    id: Number(product.id) || 0,
+    workshopCode: product.workshopCode ?? null,
+    title: product.title ?? "",
+    slug: product.slug ?? "",
+    categorySlug: product.category?.slug ?? null,
+    categoryName: product.category?.name ?? null,
+    primaryImageUrl: product.primaryImage?.url ?? null,
+    primaryImageAlt: product.primaryImage?.alt ?? product.title ?? "",
+    minPrice: typeof product.priceMin === "number" ? product.priceMin : null,
+    materialOptions: [],
+    colorOptions: [],
+    allowCustomSize: true,
+    createdAt: "",
+  };
+}
 
 export default function SearchPage() {
   const params = useSearchParams();
@@ -36,25 +54,32 @@ export default function SearchPage() {
   const totalCount = data?.pages?.[0]?.meta?.total ?? items.length;
 
   return (
-    <div className="py-4 sm:py-8 lg:py-10 space-y-6 sm:space-y-8">
-      {/* Bento Search Hero */}
-      <div className="rounded-2xl sm:rounded-3xl bg-[var(--color-bg-muted)] p-4 sm:p-8 lg:p-10 ring-1 ring-[var(--color-brand-50)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-bg-page)] px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[var(--color-brand-400)] ring-1 ring-[var(--color-brand-50)]">
-            <Search size={13} />
-            <span>Tìm kiếm sản phẩm</span>
-          </span>
-          <Heading level={1} className="text-xl sm:text-2xl lg:text-3xl text-[var(--color-text-default)]">
-            Kết quả cho: “{query}”
+    <div className="py-6 lg:py-8 space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-100 pb-5">
+        <div>
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-text-muted">
+            <Link href="/" className="hover:text-brand-300">
+              Trang chủ
+            </Link>
+            <span>/</span>
+            <span className="font-medium text-brand-400">Tìm kiếm</span>
+          </nav>
+          <Heading level={1} className="mt-2 text-text-default">
+            {query ? `Kết quả cho “${query}”` : "Tìm kiếm mẫu sofa"}
           </Heading>
+          {!isLoading && (
+            <p className="mt-1 text-sm text-text-muted">
+              Tìm thấy <span className="font-semibold tabular-nums text-brand-400">{totalCount}</span> mẫu phù hợp
+            </p>
+          )}
         </div>
 
-        {!isLoading && (
-          <div className="rounded-2xl bg-[var(--color-bg-page)] px-4 py-3 ring-1 ring-[var(--color-brand-50)]">
-            <p className="text-xs text-[var(--color-text-muted)]">Tìm thấy</p>
-            <p className="text-lg font-bold text-[var(--color-brand-400)]">{totalCount} thiết kế</p>
-          </div>
-        )}
+        <Link
+          href="/san-pham"
+          className="inline-flex h-10 shrink-0 items-center rounded-[8px] border border-brand-200 bg-bg-page px-4 text-sm font-medium text-brand-400 transition-colors hover:bg-brand-50">
+          Xem tất cả sản phẩm
+        </Link>
       </div>
 
       {isLoading && (
@@ -64,38 +89,36 @@ export default function SearchPage() {
       )}
 
       {!isLoading && items.length === 0 && (
-        <div className="rounded-2xl sm:rounded-3xl bg-[var(--color-bg-muted)] p-6 sm:p-12 lg:p-14 text-center ring-1 ring-[var(--color-brand-50)] space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-bg-page)] text-[var(--color-brand-300)] ring-1 ring-[var(--color-brand-50)]">
-            <Search size={24} />
+        <div className="rounded-xl border border-brand-100 bg-bg-muted px-6 py-14 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-brand-100 bg-bg-page text-brand-300">
+            <IconSearch size={22} stroke={1.75} />
           </div>
-          <h2 className="text-xl font-bold text-[var(--color-text-default)]">
-            Không tìm thấy sản phẩm nào khớp với “{query}”
-          </h2>
-          <p className="mx-auto max-w-2xl text-sm sm:text-base font-medium text-[var(--color-text-muted)]">
-            Hãy thử tìm bằng từ khóa ngắn gọn hơn hoặc khám phá toàn bộ danh mục sản phẩm của Sofa Phạm Gia.
+          <h2 className="text-lg font-semibold text-text-default">Không tìm thấy mẫu sofa khớp với “{query}”</h2>
+          <p className="mx-auto max-w-md text-sm text-text-muted">
+            Hãy thử từ khóa ngắn gọn hơn (ví dụ: sofa góc, sofa băng, PGG) hoặc xem toàn bộ bộ sưu tập tại xưởng.
           </p>
           <div className="pt-2">
             <Link href="/san-pham">
-              <Button className="rounded-full bg-[var(--color-brand-400)] px-6 py-2.5 text-sm font-semibold text-[var(--color-bg-page)] hover:bg-[var(--color-brand-300)]">
-                Xem tất cả sản phẩm
-              </Button>
+              <Button size="md">Xem tất cả sản phẩm</Button>
             </Link>
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {items.map((product: any, idx: number) => (
-          <ViewTransition key={product.id ?? idx}>
-            <div className="cv-auto">
-              <ProductCard product={product} enableSharedTransition />
-            </div>
-          </ViewTransition>
-        ))}
-      </div>
+      {items.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {items.map((product: any, idx: number) => (
+            <ViewTransition key={product.id ?? idx}>
+              <div className="cv-auto">
+                <StoreProductCard product={mapSearchItemToCard(product)} enableSharedTransition />
+              </div>
+            </ViewTransition>
+          ))}
+        </div>
+      )}
 
       {/* Spinner load more */}
-      <div ref={loadMoreRef} className="flex justify-center py-10">
+      <div ref={loadMoreRef} className="flex justify-center py-8">
         {isFetchingNextPage && <Spinner />}
       </div>
     </div>
